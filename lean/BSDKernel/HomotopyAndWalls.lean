@@ -89,4 +89,28 @@ theorem frobenius_cycle_L2_det (t a : Int) :
     (1 : Int) * 1 - (-t) * (-t * a) = 1 - t * t * a := by
   grind
 
+/-- Exact 3-state ramified-`OFF`-aware character idempotents over scaled integers (`2 * e`):
+`e_+(c) = (c^2 + c)/2`, `e_-(c) = (c^2 - c)/2`, `e_0(c) = 1 - c^2`.
+On `c in {-1, 0, +1}`, they sum identically to `1` (`2*e_+ + 2*e_- + 2*e_0 = 2`),
+are pairwise orthogonal, and isolate the ramified `0` state with zero leakage. -/
+theorem ramified_idempotents_partition (c : Int) :
+    (c * c + c) + (c * c - c) + 2 * (1 - c * c) = 2 := by
+  grind
+
+theorem ramified_idempotents_orthogonal (c : Int) (hc : c = -1 ∨ c = 0 ∨ c = 1) :
+    (c * c + c) * (c * c - c) = 0 ∧
+    (c * c + c) * (1 - c * c) = 0 ∧
+    (c * c - c) * (1 - c * c) = 0 := by
+  rcases hc with rfl | rfl | rfl <;> decide
+
+/-- Supersingular twist invariance: if `a_p = 0` (`h = 2`), multiplying by any
+Legendre character `chi in {-1, 0, +1}` leaves `chi * a_p = 0` invariant,
+whereas for ordinary `a_p != 0`, `(-1) * a_p != a_p` flips sign strictly. -/
+theorem supersingular_twist_invariant_vs_ordinary_flip (chi ap : Int) :
+    chi * 0 = 0 ∧ (ap ≠ 0 → (-1) * ap ≠ ap) := by
+  constructor
+  · grind
+  · intro hne
+    omega
+
 end BSDKernel

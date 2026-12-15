@@ -9,4 +9,5 @@
 | Exponent-2 torsion $E[2]$ vs. $E(\mathbb{Q})$ | Bi-additive pairing $B \to \mathbb{R}$ | Néron–Tate regulator | Binary height wall $B \equiv 0$ on $E[2]$ (`Thm 2`) | Nonzero Kummer $M$-Selmer order at arbitrary $r$ (`B2`) |
 | Elliptic formal group $\widehat{E}/\mathbb{Z}_p$ | Divided-power exp $a! u_a$ | Ordinary vs. supersingular carry | $h=1$ stall ($v_p = 0$) vs. $h=2$ linear gain ($\ge m p$) (`Thm 3`) | `11a1` at $p=7$ vs. $p=2$ (`B4`) |
 | Cremona benchmarks `r = 0..4` | PARI 2-descent + Arb Mellin | $\mathrm{III}[2^\infty]$ & analytic rank | $\mathrm{III}[2^\infty] = 0$, $\Lambda^{(r)}(1) > 0$ (`Prop. 4`) | $y^2 = x^3 - 17^2 x$ ($\mathrm{III}[2^\infty] = (\mathbb{Z}/2)^2$); twist $E^{-3}$ (`B2`–`B3`) |
+| Full twist family $\{E^d\}$ & primes $p$ | $w(E^d) = \chi_d(-N)w(E)$ & $3^k$ idempotents | Parity cocycle & ramified isolation | Supersingular $p=19$ invariant `12/12`; ordinary $p=7$ switches `(+1,-1,0)` (`Thm 5`) | Linear mask leaks $+1/4$ on ramified `(0,0)` (`B6`) |
 | Arbitrary $E/\mathbb{Q}$ ($r \ge 2$) | All-place comparison $j_E$ | Full BSD formula | Acyclic cone + finite-support $q_E$ | Tracked `open` in `THEOREM_DAG.json` (`LTX-0`) |

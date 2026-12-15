@@ -186,12 +186,63 @@ quit;
     return "B5 PASS: Arb certified Lambda^(r)(1) > 0: " + ", ".join(enclosures)
 
 
+def check_b6_twist_scene_and_ramified_idempotents():
+    """B6: 3^k ramified-OFF orthogonal idempotents + live 12-twist PARI/GP scene on 11a1
+    verifying w(E^d) = chi_d(-11) w(E), (-1)^{r_an} = w, supersingular p=19 invariance,
+    and ordinary p=7 split/inert/ramified 3-way switching."""
+    from fractions import Fraction
+    import itertools
+
+    e_p = lambda c: Fraction(c * c + c, 2)
+    e_m = lambda c: Fraction(c * c - c, 2)
+    e_0 = lambda c: Fraction(1 - c * c, 1)
+    for c1, c2 in itertools.product((-1, 0, 1), repeat=2):
+        vals = [f1(c1) * f2(c2) for f1 in (e_p, e_m, e_0) for f2 in (e_p, e_m, e_0)]
+        assert sum(vals) == 1 and sorted(vals) == [0] * 8 + [1]
+    # Failing twin: linear mask (1+c1)(1-c2)/4 leaks +1/4 on ramified state (0, 0)!
+    assert Fraction((1 + 0) * (1 - 0), 4) == Fraction(1, 4) != 0
+
+    gp = shutil.which("gp")
+    assert gp is not None
+    gp_script = r"""{
+E0 = ellinit([0,-1,1,-10,-20]);
+w0 = ellrootno(E0);
+ds = [-23, -19, -15, -7, -3, 1, 5, 8, 12, 13, 17, 21];
+even_cnt = 0; odd_cnt = 0; split7 = 0; inert7 = 0; ram7 = 0;
+for(i=1, #ds,
+  d = ds[i];
+  Ed = ellminimalmodel(elltwist(E0, d));
+  wd = ellrootno(Ed);
+  pred = kronecker(d, -11) * w0;
+  if(wd != pred, error("B6 rootno cocycle failed"));
+  rk = ellanalyticrank(Ed)[1];
+  if((rk % 2) != ((1 - wd)/2), error("B6 parity mismatch"));
+  if(rk % 2 == 0, even_cnt++, odd_cnt++);
+  if(ellap(Ed, 19) != 0, error("B6 supersingular p=19 not invariant"));
+  a7 = ellap(Ed, 7);
+  if(a7 == -2, split7++);
+  if(a7 ==  2, inert7++);
+  if(a7 ==  0, ram7++);
+);
+if(even_cnt < 5 || odd_cnt < 5 || split7 < 3 || inert7 < 5 || ram7 < 2, error("B6 insufficient twist spread"));
+print("B6 PASS: 3^2 ramified-OFF idempotents (linear twin leaks 1/4) + 12-twist 11a1 PARI scene (even=", even_cnt, ", odd=", odd_cnt, ", p=19 ss invariant 12/12, p=7 split/inert/ram=", split7, "/", inert7, "/", ram7, ")");
+}
+quit;
+"""
+    res = subprocess.run([gp, "-q"], input=gp_script, capture_output=True, text=True, check=False)
+    assert res.returncode == 0 and "***" not in res.stderr and "***" not in res.stdout, (
+        f"B6 PARI failed:\n{res.stdout}\n{res.stderr}"
+    )
+    return res.stdout.strip()
+
+
 def main() -> int:
     print(check_b1_smith_and_support())
     for line in check_b2_b3_b4_pari_live():
         print(line)
     print(check_b5_mellin_arb())
-    print("ALL BSD ARITHMETIC, HONDA & MELLIN CHECKS PASSED (5/5).")
+    print(check_b6_twist_scene_and_ramified_idempotents())
+    print("ALL BSD ARITHMETIC, HONDA & MELLIN CHECKS PASSED (6/6).")
     return 0
 
 

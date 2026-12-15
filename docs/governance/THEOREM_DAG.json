@@ -21,12 +21,17 @@
       "name": "PARI/GP 2-descent (ranks 0..4), twist flip, formal-group exp, and Arb Mellin",
       "standing": "measured",
       "deps": ["thm:bsd_walls", "thm:bsd_honda"]
+    },
+    "thm:bsd_twist_idempotents": {
+      "name": "Quadratic-twist parity cocycle, supersingular invariance, and 3^k ramified-OFF idempotents",
+      "standing": "unconditional",
+      "deps": ["thm:bsd_honda"]
     }
   },
   "open": {
     "open:bsd_endpoint": {
       "statement": "Curve-native all-place acyclic integral analytic-to-Selmer comparison and finite-support annihilator at arbitrary rank r >= 2.",
-      "deps": ["thm:bsd_homotopy", "thm:bsd_walls", "thm:bsd_honda", "prop:bsd_suite"]
+      "deps": ["thm:bsd_homotopy", "thm:bsd_walls", "thm:bsd_honda", "prop:bsd_suite", "thm:bsd_twist_idempotents"]
     }
   }
 }

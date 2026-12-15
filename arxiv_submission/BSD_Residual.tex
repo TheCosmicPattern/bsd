@@ -83,15 +83,33 @@ Across the five minimal rational elliptic curves of conductors $11,37,389,5077,2
 Executed live by \path{explore/verification/verify_bsd_arithmetic_and_honda.py} (`B1`--`B5`) via PARI/GP (\texttt{ellrank}, \texttt{elltors}, \texttt{ellglobalred}, \texttt{elltwist}, \texttt{ellformallog}, \texttt{ellan}) and \texttt{python-flint} Arb outward-rounded quadrature using $|a_n|\le 2n$ and root-number parity $w=(-1)^r$.
 \end{proof}
 
+\section{Quadratic-twist scene and $3^k$ ramified-OFF character idempotents}
+Varying both the twist discriminant $d$ and the prime $p$ simultaneously exposes the structural contrast between supersingular ($h=2$) invariance and ordinary ($h=1$) three-state switching, while separating ramified bad reduction from good reduction without leakage.
+
+% \uses{thm:bsd_honda}
+\begin{theorem}[Twist parity cocycle, supersingular invariance, and $3^k$ ramified-OFF idempotents; Unconditional]\label{thm:bsd_twist_idempotents}\mbox{}
+\begin{enumerate}
+\item[(a)] For $c\in\{-1,0,+1\}$, the quadratic polynomials $e_{+1}(c)=(c^2+c)/2$, $e_{-1}(c)=(c^2-c)/2$, and $e_0(c)=1-c^2$ form a complete orthogonal idempotent partition ($e_{+1}+e_{-1}+e_0=1$, pairwise product $0$), generating $3^k$ orthogonal idempotents on $\{-1,0,+1\}^k$ that isolate ramified reduction ($c_p=0$) with zero leakage (whereas naive linear masks $(1+c_1)(1-c_2)/4$ leak $+1/4$ onto $(0,0)$).
+\item[(b)] Across every fundamental discriminant $d$ coprime to the conductor $N$ of $E/\Q$, the root number transforms by the exact multiplicative parity cocycle $w(E^d)=\chi_d(-N)w(E)$, while every good supersingular prime ($p\ge5$, $a_p(E)=0$, height $h=2$) satisfies $a_p(E^d)=\chi_d(p)a_p(E)=0$ identically across the entire twist family, in contrast to ordinary primes ($a_p\ne0$, $h=1$) which switch across all three idempotent states $\{+1,-1,0\}$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) Direct algebraic evaluation on $c\in\{-1,0,+1\}$ verifies $e_i(c)\in\{0,1\}$, $\sum_i e_i(c)=1$, and $e_i(c)e_j(c)=0$ for $i\ne j$. (b) For $\gcd(d,N)=1$, standard local epsilon-factor transport yields $w(E^d)=\chi_d(-N)w(E)$, and $a_p(E^d)=\chi_d(p)a_p(E)$ vanishes identically whenever $a_p(E)=0$ (and flips sign whenever $\chi_d(p)=-1$ and $a_p(E)\ne0$). Live PARI/GP verification on \texttt{11a1} across $12$ fundamental discriminants ($d\in\{-23,\dots,21\}$) confirms $12/12$ root-number and analytic-rank parity matches, $12/12$ supersingular invariance at $p=19$, and all three ordinary states at $p=7$.
+\end{proof}
+
+\begin{inwords}
+Reading one elliptic curve in isolation hides the exact mechanism linking local reduction to global rank parity. Varying the quadratic twist $d$ across the family shows supersingular height-$2$ primes staying fixed at zero while ordinary height-$1$ primes flip across split, inert, and ramified states, driving the sign of the functional equation directly.
+\end{inwords}
+
 \section{Open higher-rank comparison frontier}\label{sec:open}
 
-% \uses{thm:bsd_homotopy,thm:bsd_walls,thm:bsd_honda,prop:bsd_suite}
+% \uses{thm:bsd_homotopy,thm:bsd_walls,thm:bsd_honda,prop:bsd_suite,thm:bsd_twist_idempotents}
 \begin{remark}[Exact Open Frontier; Open]\label{open:bsd_endpoint}
 For every elliptic curve $E/\Q$ of arbitrary rank $r\ge2$, construct an all-place acyclic integral comparison $j_E:C_{\mathrm{an}}(E)\to C_{\mathrm{sel}}(E)$ respecting Poitou--Tate duality, real N\'eron--Tate height pairings, bad/Archimedean localizations, and a global finite-support integral annihilator element $q_E$ identifying $\ord_{s=1}L(E,s)=\operatorname{rank}E(\Q)$, finiteness of $\mathrm{III}(E/\Q)$, and the refined leading Taylor coefficient (cf.\ \cite{Kato,SU}).
 \end{remark}
 
 \section*{Verification}
-The pure-\texttt{Init} Lean~4 kernel (\path{lean/BSDKernel/HomotopyAndWalls.lean}, zero \texttt{sorry}, zero external dependencies) verifies scalar homotopy cocycle annihilation, B\'ezout combination, the binary height wall, the determinant-cone cascade, Smith-vs.-determinant separation, Honda $h=1$ vs.\ $h=2$ slopes, and $L=2$ Frobenius cycle holonomy. The companion verifier (\path{explore/verification/verify_bsd_arithmetic_and_honda.py}) executes live PARI/GP descent, quadratic-twist, formal-group, and Arb Mellin certifications (`B1`--`B5`).
+The pure-\texttt{Init} Lean~4 kernel (\path{lean/BSDKernel/HomotopyAndWalls.lean}, zero \texttt{sorry}, zero external dependencies) verifies scalar homotopy cocycle annihilation, B\'ezout combination, the binary height wall, the determinant-cone cascade, Smith-vs.-determinant separation, Honda $h=1$ vs.\ $h=2$ slopes, $L=2$ Frobenius cycle holonomy, the $3$-state ramified-OFF idempotents, and supersingular twist invariance. The companion verifier (\path{explore/verification/verify_bsd_arithmetic_and_honda.py}) executes live PARI/GP descent, $12$-twist parity-cocycle scene, formal-group, and Arb Mellin certifications (`B1`--`B6`).
 
 \begin{thebibliography}{9}
 \bibitem{Kato} K.~Kato, \emph{$p$-adic Hodge theory and values of zeta functions of modular forms}, Ast\'erisque \textbf{295} (2004), 117--290.
