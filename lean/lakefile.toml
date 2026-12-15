@@ -1,0 +1,13 @@
+name = "bsd_kernel"
+version = "1.0.0"
+defaultTargets = ["BSDKernel", "check"]
+
+[leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "BSDKernel"
+
+[[lean_exe]]
+name = "check"
+root = "Main"

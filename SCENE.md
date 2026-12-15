@@ -1,0 +1,12 @@
+# Scene-as-Carrier Audit — Birch and Swinnerton-Dyer
+
+- **Native Scene:** Rational elliptic curves $E/\mathbb{Q}$ with integral Selmer/analytic complexes $C_{\mathrm{an}}(E), C_{\mathrm{sel}}(E)$, Kummer exact sequences, Poitou–Tate duality, real Néron–Tate height pairings, and local formal groups $\widehat{E}/\mathbb{Z}_p$ of height $h \in \{1, 2\}$.
+- **Retired Carriers:** Weight-0 radix cycles treated as Frobenius generators (only package supplied $A_p$ via `Theorem FH`), reduced determinants ignoring Smith normal form, and $\mathbb{F}_2$/$E[2]$ carriers treated as real height pairings (refuted by `Theorem 2(a)`).
+
+| Admissible Scene | Reading / Operator | Target | Preserved Offset / Law | Explicit Failing Twin |
+| :--- | :--- | :--- | :--- | :--- |
+| Bounded $\mathbb{Q}$-acyclic $\mathbb{Z}$-complex | Integral homotopy $dH+Hd=MI$ | Global prime support of $H^i$ | Finite support $\mid M$; Bezout $\gcd(M_1, M_2)$ (`Thm 1`) | `diag(1,4)` vs `diag(2,2)`; $\bigoplus_p \mathbb{Z}/p$ (`B1`) |
+| Exponent-2 torsion $E[2]$ vs. $E(\mathbb{Q})$ | Bi-additive pairing $B \to \mathbb{R}$ | Néron–Tate regulator | Binary height wall $B \equiv 0$ on $E[2]$ (`Thm 2`) | Nonzero Kummer $M$-Selmer order at arbitrary $r$ (`B2`) |
+| Elliptic formal group $\widehat{E}/\mathbb{Z}_p$ | Divided-power exp $a! u_a$ | Ordinary vs. supersingular carry | $h=1$ stall ($v_p = 0$) vs. $h=2$ linear gain ($\ge m p$) (`Thm 3`) | `11a1` at $p=7$ vs. $p=2$ (`B4`) |
+| Cremona benchmarks `r = 0..4` | PARI 2-descent + Arb Mellin | $\mathrm{III}[2^\infty]$ & analytic rank | $\mathrm{III}[2^\infty] = 0$, $\Lambda^{(r)}(1) > 0$ (`Prop. 4`) | $y^2 = x^3 - 17^2 x$ ($\mathrm{III}[2^\infty] = (\mathbb{Z}/2)^2$); twist $E^{-3}$ (`B2`–`B3`) |
+| Arbitrary $E/\mathbb{Q}$ ($r \ge 2$) | All-place comparison $j_E$ | Full BSD formula | Acyclic cone + finite-support $q_E$ | Tracked `open` in `THEOREM_DAG.json` (`LTX-0`) |

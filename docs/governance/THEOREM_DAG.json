@@ -1,0 +1,32 @@
+{
+  "problem": "Birch and Swinnerton-Dyer Conjecture (Integral Homotopies, Height Walls & Honda Formal Groups)",
+  "paper": "arxiv_submission/BSD_Residual.tex",
+  "nodes": {
+    "thm:bsd_homotopy": {
+      "name": "Integral chain homotopy and Bezout global support bound",
+      "standing": "unconditional",
+      "deps": []
+    },
+    "thm:bsd_walls": {
+      "name": "Binary height wall (Theorem H2) and arbitrary-rank Kummer formula",
+      "standing": "unconditional",
+      "deps": ["thm:bsd_homotopy"]
+    },
+    "thm:bsd_honda": {
+      "name": "Ordinary (h=1) stall vs. supersingular (h=2) Honda formal-group carry gain",
+      "standing": "unconditional",
+      "deps": []
+    },
+    "prop:bsd_suite": {
+      "name": "PARI/GP 2-descent (ranks 0..4), twist flip, formal-group exp, and Arb Mellin",
+      "standing": "measured",
+      "deps": ["thm:bsd_walls", "thm:bsd_honda"]
+    }
+  },
+  "open": {
+    "open:bsd_endpoint": {
+      "statement": "Curve-native all-place acyclic integral analytic-to-Selmer comparison and finite-support annihilator at arbitrary rank r >= 2.",
+      "deps": ["thm:bsd_homotopy", "thm:bsd_walls", "thm:bsd_honda", "prop:bsd_suite"]
+    }
+  }
+}
