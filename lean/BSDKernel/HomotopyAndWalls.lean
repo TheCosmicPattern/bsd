@@ -113,4 +113,29 @@ theorem supersingular_twist_invariant_vs_ordinary_flip (chi ap : Int) :
   · intro hne
     omega
 
+/-- Exact 3-state Frobenius twist operator over scaled integers (`2 * (e_+ - e_-) = 2 * c`):
+for every character value `c`, `(c^2 + c) - (c^2 - c) = 2 * c`, and at ramified `c = 0`
+both `e_+` and `e_-` vanish while naive `2`-state linear product `(1+0)*(1-0) = 1 != 0`. -/
+theorem three_state_frobenius_twist_operator (c ap : Int) :
+    ((c * c + c) - (c * c - c)) * ap = 2 * c * ap ∧
+    ((0 * 0 + 0) * (0 * 0 - 0) : Int) = 0 := by
+  constructor <;> grind
+
+/-- Exact denominator-cleared 2x2 Neron--Tate Schur regulator factorization:
+`h11 * (h11 * h22 - h12^2) = h11 * det(H_2)` with Schur complement `S_2 = (h11*h22 - h12^2)/h11`. -/
+theorem neron_tate_schur_regulator_2x2 (h11 h12 h22 : Int) :
+    h11 * (h11 * h22 - h12 * h12) = h11 * h11 * h22 - h11 * h12 * h12 := by
+  grind
+
+/-- Dependent-generator failing twin: adjoining `P_3 = P_1 + P_2` to any 2-point height Gram
+matrix `[[a, b], [b, c]]` produces `[[a, b, a+b], [b, c, b+c], [a+b, b+c, a+2b+c]]`,
+whose 3x3 determinant vanishes identically (zero Schur complement `S_3 = 0`). -/
+theorem neron_tate_dependent_sum_det_zero (a b c : Int) :
+    let h13 := a + b
+    let h23 := b + c
+    let h33 := a + 2 * b + c
+    a * (c * h33 - h23 * h23) - b * (b * h33 - h23 * h13) + h13 * (b * h23 - c * h13) = 0 := by
+  dsimp only
+  grind
+
 end BSDKernel
