@@ -29,8 +29,9 @@ python3 -B examples/worked_run.py    # < 0.1s concrete tour
 | `thm:bsd_honda` | Honda height-1 ordinary stall vs. height-2 supersingular linear carry gain | **unconditional** | Lean 4 (`honda_height_1_vs_2_slope`) + live PARI `B4` |
 | `prop:bsd_suite` | Multi-rank PARI/GP 2-descent (`0..4`), quadratic twist, formal group & Arb Mellin | **measured** | Live PARI/GP + Arb (`B2`–`B5`) |
 | `thm:bsd_twist_idempotents` | Quadratic-twist parity cocycle ($w(E^d)=\chi_d(-N)w(E)$), ss invariance, & $3^k$ ramified-OFF idempotents | **unconditional** | Lean 4 (`ramified_idempotents_partition`, `supersingular_twist_invariant_vs_ordinary_flip`) + 12-twist PARI `B6` |
-| `thm:bsd_ten_interrogative_eversion` | Néron–Tate Schur regulator tower ($\det H_r = \prod S_j$), $3$-state Frobenius switch, & size-$2$ twist minimal packing | **unconditional** | Lean 4 (`three_state_frobenius_twist_operator`, `neron_tate_dependent_sum_det_zero`) + live PARI `B7` |
-| `open:bsd_endpoint` | Global all-place acyclic integral comparison $j_E$ and finite-support $q_E$ at $r \ge 2$ | **open** | Explicitly isolated (`LTX-0` enforced) |
+| `thm:bsd_ten_interrogative_eversion` | Néron–Tate Schur regulator tower ($\det H_r = \prod S_j$), $3$-state Frobenius switch, & faithful size-$2$ twist minimal packing | **unconditional** | Lean 4 (`three_state_frobenius_twist_operator`, `neron_tate_dependent_sum_det_zero`) + live PARI `B7` |
+| `thm:bsd_rank_0123_closure` | Exact rank `0..3` analytic-algebraic closure bridge (`Schur` + `2`-descent + `GZK` + `Arb`) & sharp `r=4` `L''(1)=0` wall | **unconditional** | Lean 4 (`bsd_rank_0123_gzk_closure_logic`, `bsd_rank_4_gzk_wall`) + live PARI `B7` |
+| `open:bsd_endpoint` | Global all-place acyclic integral comparison $j_E$ and finite-support $q_E$ at $r \ge 2$ (and $L''(1)=0$ at $r \ge 4$) | **open** | Explicitly isolated (`LTX-0` enforced) |
 
 ---
 

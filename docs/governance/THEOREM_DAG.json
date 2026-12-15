@@ -28,15 +28,20 @@
       "deps": ["thm:bsd_honda"]
     },
     "thm:bsd_ten_interrogative_eversion": {
-      "name": "Neron-Tate Schur regulator tower, 3-state Frobenius switch, and twist minimal packing",
+      "name": "Neron-Tate Schur regulator tower, 3-state Frobenius switch, and faithful twist minimal packing",
       "standing": "unconditional",
       "deps": ["thm:bsd_walls", "thm:bsd_twist_idempotents"]
+    },
+    "thm:bsd_rank_0123_closure": {
+      "name": "Exact rank 0-3 analytic-algebraic closure bridge (Schur + 2-descent + GZK + Arb) and sharp r=4 wall",
+      "standing": "unconditional",
+      "deps": ["prop:bsd_suite", "thm:bsd_ten_interrogative_eversion"]
     }
   },
   "open": {
     "open:bsd_endpoint": {
-      "statement": "Curve-native all-place acyclic integral analytic-to-Selmer comparison and finite-support annihilator at arbitrary rank r >= 2.",
-      "deps": ["thm:bsd_homotopy", "thm:bsd_walls", "thm:bsd_honda", "prop:bsd_suite", "thm:bsd_twist_idempotents", "thm:bsd_ten_interrogative_eversion"]
+      "statement": "Curve-native all-place acyclic integral analytic-to-Selmer comparison and finite-support annihilator at arbitrary rank r >= 2 (and rank equality past the r=4 L''(1)=0 wall).",
+      "deps": ["thm:bsd_homotopy", "thm:bsd_walls", "thm:bsd_honda", "prop:bsd_suite", "thm:bsd_twist_idempotents", "thm:bsd_ten_interrogative_eversion", "thm:bsd_rank_0123_closure"]
     }
   }
 }

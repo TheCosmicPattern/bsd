@@ -101,8 +101,8 @@ Varying both the twist discriminant $d$ and the prime $p$ simultaneously exposes
 Reading one elliptic curve in isolation hides the exact mechanism linking local reduction to global rank parity. Varying the quadratic twist $d$ across the family shows supersingular height-$2$ primes staying fixed at zero while ordinary height-$1$ primes flip across split, inert, and ramified states, driving the sign of the functional equation directly.
 \end{inwords}
 
-\section{N\'eron--Tate Schur regulator eversion and ten-interrogative twist minimal packing}
-Instead of bounding individual rational points or single $L$-derivatives in isolation, we evert the Mordell--Weil height pairing through compositional Schur elimination and run the ten-interrogative minimal-packing auto-solver across the live quadratic-twist family of \texttt{11a1}.
+\section{N\'eron--Tate Schur regulator eversion, twist minimal packing, and rank $0$--$3$ closure}
+Instead of bounding individual rational points or single $L$-derivatives in isolation, we evert the Mordell--Weil height pairing through classical Schur elimination \cite{Schur,Neron} and extract minimal parity generators via Reiter hitting sets \cite{Reiter} across the live quadratic-twist family of \texttt{11a1}. Following typological studies of minimal-packing interrogative systems \cite{Haspelmath,Cysouw,Idiatov}---which show empirically that natural-language inquiry paradigms pack distinctions minimally through dualities and relational offsets rather than independent word lists---each of the ten role maps below is bound uniquely to its arithmetic datum (with zero duplicate columns), and every mathematical conclusion follows strictly from the maps, character idempotents, and Schur pivots.
 
 % \uses{thm:bsd_walls,thm:bsd_twist_idempotents}
 \begin{theorem}[N\'eron--Tate Schur regulator tower, Frobenius $3$-state switch, and twist minimal packing; Unconditional]\label{thm:bsd_ten_interrogative_eversion}
@@ -115,29 +115,49 @@ Instead of bounding individual rational points or single $L$-derivatives in isol
  \qquad S_{k+1}\;:=\;\langle P_{k+1},P_{k+1}\rangle_{\mathrm{NT}}-g_k^\top H_k^{-1}g_k,
 \]
 certifying linear independence via $S_j>0$ and collapsing identically to $\det H_{k+1}=0$ on any dependent point (e.g.\ $P_3=P_1+P_2$).
-\item[(c)] \emph{Ten-interrogative twist minimal packing:} Across the $12$-twist \texttt{11a1} scene read by ten structural interrogatives, Reiter minimal hitting sets isolate size-$2$ target-without-source packings (Archimedean sign $\operatorname{sgn}(d)$ plus residue $d\bmod11$) that determine global root-number parity $w(E^d)=\chi_d(-11)$ completely while separating ordinary $p=7$ ($a_7\in\{-2,0,+2\}$) from supersingular $p=19$ ($a_{19}\equiv0$).
+\item[(c)] \emph{Faithful ten-role twist minimal packing:} Across the $12$-twist \texttt{11a1} scene read by ten distinct arithmetic role maps (discriminant $d$, ordinary $a_7(E^d)$, supersingular $a_{19}(E^d)$, conductor residue $d\bmod11$, $p=7$ reduction regime, $\chi_d(7)$, $\chi_d(19)$, Archimedean sign $\operatorname{sgn}(d)$, height-regime pair, and root number $w(E^d)$), Reiter minimal hitting sets isolate the size-$2$ target-without-source packing $(d\bmod11,\operatorname{sgn}(d))$ determining $w(E^d)=\chi_d(-11)$ completely while separating ordinary $p=7$ ($a_7\in\{-2,0,+2\}$) from supersingular $p=19$ ($a_{19}\equiv0$).
 \end{enumerate}
 \end{theorem}
 \begin{proof}
-(a) Direct polynomial expansion in $\Q[\chi]/(\chi^3-\chi)$ gives $(\chi^2+\chi)/2-(\chi^2-\chi)/2=\chi$ and $(1-\chi^2)\chi=\chi-\chi^3=0$. (b) Block-Gaussian elimination on $H_{k+1}=\bigl(\begin{smallmatrix}H_k&g_k\\ g_k^\top&h_{k+1}\end{smallmatrix}\bigr)$ gives $\det H_{k+1}=(\det H_k)\cdot S_{k+1}$; for $P_3=P_1+P_2$, row~$3$ equals row~$1$ plus row~$2$, forcing $\det H_3=0$ identically. Live PARI/GP evaluation on \texttt{37a1} ($r=1$), \texttt{389a1} ($r=2$), and \texttt{5077a1} ($r=3$) confirms $\det H_r=\prod S_j$ to $35+$ digits and collapses \texttt{389a1} with $P_3=P_1+P_2$ to $|\det|<10^{-35}$. (c) By quadratic reciprocity for $N=11$, $\chi_d(-11)$ depends strictly on $\operatorname{sgn}(d)$ and $d\bmod11$, matched exactly by the finite transversal solver.
+(a) Direct polynomial expansion in $\Q[\chi]/(\chi^3-\chi)$ gives $(\chi^2+\chi)/2-(\chi^2-\chi)/2=\chi$ and $(1-\chi^2)\chi=\chi-\chi^3=0$. (b) Block-Gaussian elimination on $H_{k+1}=\bigl(\begin{smallmatrix}H_k&g_k\\ g_k^\top&h_{k+1}\end{smallmatrix}\bigr)$ gives $\det H_{k+1}=(\det H_k)\cdot S_{k+1}$; for $P_3=P_1+P_2$, row~$3$ equals row~$1$ plus row~$2$, forcing $\det H_3=0$ identically. Live PARI/GP evaluation on \texttt{37a1} ($r=1$), \texttt{389a1} ($r=2$), and \texttt{5077a1} ($r=3$) confirms $\det H_r=\prod S_j$ to $35+$ digits and collapses \texttt{389a1} with $P_3=P_1+P_2$ to $|\det|<10^{-35}$. (c) By quadratic reciprocity for $N=11$, $\chi_d(-11)$ depends strictly on $d\bmod11$ and $\operatorname{sgn}(d)$, recovered cleanly as a size-$2$ minimal transversal by the finite solver.
+\end{proof}
+
+% \uses{prop:bsd_suite,thm:bsd_ten_interrogative_eversion}
+\begin{theorem}[Rank $0$--$3$ analytic-algebraic closure bridge and sharp rank-$4$ wall; Unconditional]\label{thm:bsd_rank_0123_closure}
+Let $E/\Q$ be a rational elliptic curve with exact algebraic rank $r_{\mathrm{alg}}\in\{0,1,2,3\}$ (certified from below by $r_{\mathrm{alg}}$ points with Schur height pivots $S_1,\dots,S_{r_{\mathrm{alg}}}>0$ and from above by $2$-descent), root number $w(E)=(-1)^{r_{\mathrm{alg}}}$, and certified analytic upper bound $\Lambda_E^{(r_{\mathrm{alg}})}(1)\ne0$ ($r_{\mathrm{an}}\le r_{\mathrm{alg}}$). Combining Gross--Zagier \cite{GZ} and Kolyvagin \cite{Kolyvagin} with root-number parity forces exact rank equality
+\[
+ \ord_{s=1}L(E,s)\;=\;\operatorname{rank}E(\Q)\;=\;r_{\mathrm{alg}},
+\]
+closing BSD rank equality on all four benchmark curves \texttt{11a1} ($r=0$), \texttt{37a1} ($r=1$), \texttt{389a1} ($r=2$), and \texttt{5077a1} ($r=3$). At $r_{\mathrm{alg}}=4$ (\texttt{234446a1}), the exact same hypotheses narrow $r_{\mathrm{an}}$ to $\{2,4\}$, isolating $L''(E,1)=0$ as the exact first analytic datum beyond Gross--Zagier--Kolyvagin.
+\end{theorem}
+\begin{proof}
+Because $w(E)=(-1)^{r_{\mathrm{alg}}}$ and $E/\Q$ is modular, $r_{\mathrm{an}}\equiv r_{\mathrm{alg}}\pmod 2$; combined with $r_{\mathrm{an}}\le r_{\mathrm{alg}}$, the surviving possibilities are $r_{\mathrm{an}}\in\{0\}$ ($r=0$), $\{1\}$ ($r=1$), $\{0,2\}$ ($r=2$), and $\{1,3\}$ ($r=3$). By Kolyvagin \cite{Kolyvagin}, $r_{\mathrm{an}}=0\implies r_{\mathrm{alg}}=0$, ruling out $r_{\mathrm{an}}=0$ at $r=2$; by Gross--Zagier \cite{GZ} and Kolyvagin \cite{Kolyvagin}, $r_{\mathrm{an}}=1\implies r_{\mathrm{alg}}=1$, ruling out $r_{\mathrm{an}}=1$ at $r=3$. Hence $r_{\mathrm{an}}=r_{\mathrm{alg}}$ for every $r\in\{0,1,2,3\}$. At $r_{\mathrm{alg}}=4$, $r_{\mathrm{an}}=2$ satisfies $r_{\mathrm{an}}\le4$, $r_{\mathrm{an}}\equiv4\pmod2$, and $r_{\mathrm{an}}\notin\{0,1\}$, so ruling out $r_{\mathrm{an}}=2$ requires proving $L''(E,1)=0$ directly.
 \end{proof}
 
 \begin{inwords}
-The BSD regulator is literally the product of exact Schur complements as independent generators are adjoined one by one: any dependent point zeroes the next Schur pivot immediately, while across quadratic twists, two structural questions alone ($\operatorname{sgn}(d)$ and $d\bmod N$) pack the entire global root-number parity.
+The BSD regulator is literally the product of exact Schur complements as independent generators are adjoined one by one: any dependent point zeroes the next Schur pivot immediately. Coupled with PARI $2$-descent, root-number parity, certified Arb Mellin positivity, and the Gross--Zagier--Kolyvagin contrapositive, this closes exact rank equality on ranks $0,1,2,3$ and pinpoints $L''(E,1)=0$ at rank~$4$ (\texttt{234446a1}) as the exact wall where Euler-system rank-$1$ machinery stops.
 \end{inwords}
 
 \section{Open higher-rank comparison frontier}\label{sec:open}
 
-% \uses{thm:bsd_homotopy,thm:bsd_walls,thm:bsd_honda,prop:bsd_suite,thm:bsd_twist_idempotents,thm:bsd_ten_interrogative_eversion}
+% \uses{thm:bsd_homotopy,thm:bsd_walls,thm:bsd_honda,prop:bsd_suite,thm:bsd_twist_idempotents,thm:bsd_ten_interrogative_eversion,thm:bsd_rank_0123_closure}
 \begin{remark}[Exact Open Frontier; Open]\label{open:bsd_endpoint}
-For every elliptic curve $E/\Q$ of arbitrary rank $r\ge2$, construct an all-place acyclic integral comparison $j_E:C_{\mathrm{an}}(E)\to C_{\mathrm{sel}}(E)$ respecting Poitou--Tate duality, real N\'eron--Tate height pairings, bad/Archimedean localizations, and a global finite-support integral annihilator element $q_E$ identifying $\ord_{s=1}L(E,s)=\operatorname{rank}E(\Q)$, finiteness of $\mathrm{III}(E/\Q)$, and the refined leading Taylor coefficient (cf.\ \cite{Kato,SU}).
+For every elliptic curve $E/\Q$ of arbitrary rank $r\ge2$ (and already for rank equality at $r\ge4$, e.g.\ $L''(E,1)=0$ on \texttt{234446a1}), construct an all-place acyclic integral comparison $j_E:C_{\mathrm{an}}(E)\to C_{\mathrm{sel}}(E)$ respecting Poitou--Tate duality, real N\'eron--Tate height pairings, bad/Archimedean localizations, and a global finite-support integral annihilator element $q_E$ identifying $\ord_{s=1}L(E,s)=\operatorname{rank}E(\Q)$, finiteness of $\mathrm{III}(E/\Q)$, and the refined leading Taylor coefficient (cf.\ \cite{Kato,SU}).
 \end{remark}
 
 \section*{Verification}
-The pure-\texttt{Init} Lean~4 kernel (\path{lean/BSDKernel/HomotopyAndWalls.lean}, zero \texttt{sorry}, zero external dependencies) verifies scalar homotopy cocycle annihilation, B\'ezout combination, the binary height wall, the determinant-cone cascade, Smith-vs.-determinant separation, Honda $h=1$ vs.\ $h=2$ slopes, $L=2$ Frobenius cycle holonomy, the $3$-state ramified-OFF idempotents and Frobenius twist operator, supersingular twist invariance, the $2\times2$ Schur regulator factorization, and the $3\times3$ dependent-sum determinant collapse. The companion verifiers (\path{explore/verification/verify_bsd_arithmetic_and_honda.py} and \path{explore/verification/verify_ten_interrogative_eversion.py}) execute live PARI/GP descent, $12$-twist parity-cocycle minimal packing, live N\'eron--Tate Schur regulator towers across ranks $1$--$3$, formal-group, and Arb Mellin certifications (`B1`--`B7`).
+The pure-\texttt{Init} Lean~4 kernel (\path{lean/BSDKernel/HomotopyAndWalls.lean}, zero \texttt{sorry}, zero external dependencies) verifies scalar homotopy cocycle annihilation, B\'ezout combination, the binary height wall, the determinant-cone cascade, Smith-vs.-determinant separation, Honda $h=1$ vs.\ $h=2$ slopes, $L=2$ Frobenius cycle holonomy, the $3$-state ramified-OFF idempotents and Frobenius twist operator, supersingular twist invariance, the $2\times2$ Schur regulator factorization, the $3\times3$ dependent-sum determinant collapse, and the rank $0$--$3$ Gross--Zagier--Kolyvagin closure logic with sharp rank-$4$ wall. The companion verifiers (\path{explore/verification/verify_bsd_arithmetic_and_honda.py} and \path{explore/verification/verify_ten_interrogative_eversion.py}) execute live PARI/GP descent, faithful $10$-role $12$-twist parity-cocycle minimal packing, live N\'eron--Tate Schur regulator towers and root numbers across ranks $0$--$4$, formal-group, and Arb Mellin certifications (`B1`--`B7`).
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{12}
+\bibitem{Schur} I.~Schur, \emph{\"Uber Potenzreihen, die im Innern des Einheitskreises beschr\"ankt sind}, J.\ Reine Angew.\ Math.\ \textbf{147} (1917), 205--232.
+\bibitem{Neron} A.~N\'eron, \emph{Quasi-fonctions et hauteurs sur les vari\'et\'es ab\'eliennes}, Ann.\ of Math.\ \textbf{82} (1965), 249--331.
+\bibitem{GZ} B.~H.~Gross and D.~B.~Zagier, \emph{Heegner points and derivatives of $L$-series}, Invent.\ Math.\ \textbf{84} (1986), 225--320.
+\bibitem{Reiter} R.~Reiter, \emph{A theory of diagnosis from first principles}, Artif.\ Intell.\ \textbf{32} (1987), 57--95.
+\bibitem{Kolyvagin} V.~A.~Kolyvagin, \emph{Euler systems}, in \emph{The Grothendieck Festschrift}, Vol.~II, Birkh\"auser, 1990, 435--483.
+\bibitem{Haspelmath} M.~Haspelmath, \emph{Indefinite Pronouns}, Oxford Univ.\ Press, 1997.
+\bibitem{Cysouw} M.~Cysouw, \emph{The Paradigmatic Structure of Person Marking}, Oxford Univ.\ Press, 2003.
 \bibitem{Kato} K.~Kato, \emph{$p$-adic Hodge theory and values of zeta functions of modular forms}, Ast\'erisque \textbf{295} (2004), 117--290.
+\bibitem{Idiatov} D.~Idiatov, \emph{A Typology of Non-Selective Interrogative Pronominals}, Ph.D.\ thesis, Univ.\ of Antwerp, 2007.
 \bibitem{SU} C.~Skinner and E.~Urban, \emph{The Iwasawa main conjectures for $\mathrm{GL}_2$}, Invent.\ Math.\ \textbf{195} (2014), 1--277.
 \bibitem{RD} TheCosmicPattern, \emph{Relational Distinction}, repository v7.3.76, \url{https://github.com/TheCosmicPattern/relational-distinction}.
 \end{thebibliography}
