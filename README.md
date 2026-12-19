@@ -6,6 +6,8 @@ Modularity and Gross–Zagier–Kolyvagin close BSD at analytic rank $r \le 1$, 
 
 ---
 
+**Workshop connection.** A determinant reading may fix a scalar while its integral Smith filtration still varies. The [source-arity and exact ambiguity theorem](https://github.com/TheCosmicPattern/axioms/blob/main/axioms/residual_closure.md#source-arity-and-retained-return) gives the corresponding fiber criterion and dimension count over finite fields; the integral and higher-rank BSD obligations remain separate. [Shared atlas](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#when-the-missing-relation-becomes-the-next-calculation).
+
 ## 1. The Four Pillars
 
 1. **Integral chain homotopy & Bezout support bound (`Theorem 1`):** Any bounded $\mathbb{Q}$-acyclic free $\mathbb{Z}$-complex admits $dH + Hd = M I$, bounding cohomology support globally to primes dividing $M$ and Bezout-combining multiple certificates to $\gcd_j M_j$. Explicit Smith-vs.-determinant twin: $\operatorname{diag}(1,4)$ vs. $\operatorname{diag}(2,2)$ share determinant `4` yet have distinct minimal annihilators `4` vs. `2`.
