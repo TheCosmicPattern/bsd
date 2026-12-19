@@ -1,14 +1,16 @@
-# Integral Annihilator Homotopies, the Binary Height Wall & Honda Formal-Group Gains for BSD
+# Birch–Swinnerton-Dyer — heights, integral annihilators and rank
 
-Modularity and Gross–Zagier–Kolyvagin close BSD at analytic rank $r \le 1$, while naive finite-carrier approaches at rank $r \ge 2$ collide with four sharp obstructions: Frobenius weight mismatch, quadratic-twist trace flips, determinant blindness to Smith filtration, and the binary height wall. This repository formalizes the exact integral-homotopy and obstruction core in pure-`Init` Lean 4, links the height-$h$ Honda formal-group valuation theorem (`Relational Distinction`) directly to the ordinary ($h=1$) vs. supersingular ($h=2$) elliptic dichotomy, and certifies benchmark curves across ranks `0..4` with live PARI/GP and Arb.
+**Equal determinants need not give equal integral annihilators.** The matrices $\operatorname{diag}(1,4)$ and $\operatorname{diag}(2,2)$ both have determinant 4, but their cokernels have exponent 4 and 2 respectively. A regulator reading alone does not determine the integral relation.
 
-> **Verify everything locally in one command:** `./verify_all.sh` (manifest + live PARI/GP 2-descent, twist, formal-group & Arb Mellin checks with failing twins + pure-`Init` Lean 4 kernel + `tectonic` `0pt` overfull build + `LTX-0` claim-typing gate + SVG Theorem DAG).
+This investigation develops integral comparison and height obstructions for elliptic curves, including ordinary and supersingular formal-group behavior. Exact algebraic statements and rank-specific examples (PARI/GP and Arb) are distinct from the still-open higher-rank all-place comparison required for general BSD.
 
----
+[Work a small example](examples/worked_run.py) · [Paper](arxiv_submission/BSD_Residual.tex) · [Review and verification](FOR_REVIEWERS.md) · [Open statements](OPEN_STATEMENTS.md)
 
-**Workshop connection.** A determinant reading may fix a scalar while its integral Smith filtration still varies. The [source-arity and exact ambiguity theorem](https://github.com/TheCosmicPattern/axioms/blob/main/axioms/residual_closure.md#source-arity-and-retained-return) gives the corresponding fiber criterion and dimension count over finite fields; the integral and higher-rank BSD obligations remain separate. [Shared atlas](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#when-the-missing-relation-becomes-the-next-calculation).
+Verify: `./verify_all.sh` (Lean 4, live arithmetic checks, manifest, PDF and theorem ledger).
 
-## 1. The Four Pillars
+<a id="1-the-four-pillars"></a>
+
+## 1. Results and examples
 
 1. **Integral chain homotopy & Bezout support bound (`Theorem 1`):** Any bounded $\mathbb{Q}$-acyclic free $\mathbb{Z}$-complex admits $dH + Hd = M I$, bounding cohomology support globally to primes dividing $M$ and Bezout-combining multiple certificates to $\gcd_j M_j$. Explicit Smith-vs.-determinant twin: $\operatorname{diag}(1,4)$ vs. $\operatorname{diag}(2,2)$ share determinant `4` yet have distinct minimal annihilators `4` vs. `2`.
 2. **Binary height wall & arbitrary-rank Kummer formula (`Theorem 2`):** Every real bilinear pairing on an exponent-2 group vanishes identically (`Theorem H2`), forbidding real Néron–Tate heights from factoring through $E[2]$; conversely, any global annihilator $M$ of $\mathrm{III}(E/\mathbb{Q})$ yields $|\mathrm{III}(E)| = |\operatorname{Sel}_M(E)|/(M^r |E(\mathbb{Q})[M]|)$ at arbitrary rank $r$.
@@ -43,3 +45,5 @@ python3 -B examples/worked_run.py    # < 0.1s concrete tour
 - **Reviewer Guide:** [`FOR_REVIEWERS.md`](FOR_REVIEWERS.md) · **Scene Audit:** [`SCENE.md`](SCENE.md) · **Open Frontier:** [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md)
 - **Pure-`Init` Lean 4 Kernel:** [`lean/BSDKernel/HomotopyAndWalls.lean`](lean/BSDKernel/HomotopyAndWalls.lean)
 - **Verifier:** [`explore/verification/verify_bsd_arithmetic_and_honda.py`](explore/verification/verify_bsd_arithmetic_and_honda.py)
+
+[Explore connected scenes](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#where-does-the-argument-still-have-to-cross-scales) · [Workshop map](https://github.com/TheCosmicPattern/TheCosmicPattern).
