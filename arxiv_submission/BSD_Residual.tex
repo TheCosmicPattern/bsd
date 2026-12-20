@@ -138,6 +138,33 @@ Because $w(E)=(-1)^{r_{\mathrm{alg}}}$ and $E/\Q$ is modular, $r_{\mathrm{an}}\e
 The BSD regulator is literally the product of exact Schur complements as independent generators are adjoined one by one: any dependent point zeroes the next Schur pivot immediately. Coupled with PARI $2$-descent, root-number parity, certified Arb Mellin positivity, and the Gross--Zagier--Kolyvagin contrapositive, this closes exact rank equality on ranks $0,1,2,3$ and pinpoints $L''(E,1)=0$ at rank~$4$ (\texttt{234446a1}) as the exact wall where Euler-system rank-$1$ machinery stops.
 \end{inwords}
 
+\paragraph{What can a finite precision reading distinguish?}
+Consider the polynomial controls $F(z)=A_4z^4+A_2z^2$ with
+$A_4=68923/100$ and $A_2\in\{-10^{-101},0,10^{-101}\}$.
+Put $\eta=-A_2/A_4$. The two roots in addition to the double zero
+satisfy $z^2=\eta$, so the sum of the squares of all four roots,
+counted with multiplicity, is $2\eta$. For $x>0$ put $y=x^2$. Then
+\[
+ F(x)F(ix)=A_4^2 y^2(y^2-\eta^2).
+\]
+At $y=10^{-102}$ the product is positive in all three cases. At
+$y=10^{-106}$ a negative real-axis reading locates a real split,
+a negative imaginary-axis reading an imaginary split. If $A_2=0$,
+both readings are positive for every $y>0$. For either split the
+product vanishes exactly at $y=|\eta|$. These controls demonstrate
+the ambiguity of the coarse observation; they do not determine the
+quadratic coefficient of the curve's completed $L$-function.
+
+For an integer $k$ and a distinct rational $p/q$ with $q>0$,
+$|p/q-k|=|p-kq|/q\ge 1/q$. Within strict radius $1/Q$ of either
+$k=0$ or $k=1$, a denominator bound $q\le Q=10^{100}$ therefore
+forces equality. The boundary values $k\pm1/Q$ and the interior
+values $k\pm1/(Q+1)$ show precisely why both the strict inequality
+and the denominator bound matter. Two integral comparisons can also
+suffice: if the \emph{same} reduced denominator divides both $2^{400}$
+and $3^{300}$, it is one. Applying this reasoning to a normalized
+coefficient requires proof of the comparison for that coefficient.
+
 \section{Open higher-rank comparison frontier}\label{sec:open}
 
 % \uses{thm:bsd_homotopy,thm:bsd_walls,thm:bsd_honda,prop:bsd_suite,thm:bsd_twist_idempotents,thm:bsd_ten_interrogative_eversion,thm:bsd_rank_0123_closure}
