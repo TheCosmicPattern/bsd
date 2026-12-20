@@ -1,4 +1,4 @@
-# Guide for Reviewers (10-Minute Audit)
+# Review: results, questions and evidence
 
 ## Ward 1 — Unconditional & Certified Results
 1. **Pure-`Init` Lean 4 Kernel (`12` build jobs, `< 3s`, zero Mathlib, zero `sorry`, `warningAsError = true`):**
@@ -32,3 +32,19 @@ On `5077a1` the triples $P,Q$ in [Theorem 6(b)](arxiv_submission/BSD_Residual.te
 4. Lean checks the strict rational gap after clearing denominators. A denominator bound for the actual leading term needs an identification with arithmetic data. Two comparisons of the same number could bound its denominator by a greatest common divisor even if neither bound is small.
 5. Keep all reductions of each rational point together. Compare the translates of the doubles with the labels in the table. Delete each of the four places in turn, then change from doubles to triples at 313. The kernel assertion uses the already established index.
 6. In the simultaneous comparison test, apply every integral row operation to both matrices. Check the zero rows before concluding anything about $C_2$ and $C_4-1$. The example supplies no arithmetic identification.
+
+## Errata
+
+None logged on initial release (2026-12-14).
+
+## Local revision after initial release
+
+The former B5 run stopped at conductor 5077. The fourth derivative at 234446 now has two enclosures, with a separate bound on the second. The argument counting four zeros uses exact central vanishing from arithmetic. Rank four remains undecided analytically. B2 now spells out why equal rank bounds determine the whole 2-primary part. B3 includes primes 2 and 3, and B4 checks the displayed traces and individual valuations.
+
+B7 distinguishes sublattice index three from height determinant ratio nine. The twist labels for trace at seven, character at seven and splitting type give the same partition. B6 and B7 each use twelve discriminants with ten shared.
+
+B8 now certifies saturation of the four proposed bases by finite height searches. The index-three comparison in B7 alone gave a relative index. A second index-three list occurs at rank four. B5 now uses 22,000 coefficients at conductor 234446 and degree 399, tightening the earlier $10^{-36}$ radius to $10^{-51}$. Neither radius establishes exact coincidence.
+
+## Outside reports
+
+External counterexamples and audit notes are tracked here and via [the issue templates](https://github.com/TheCosmicPattern/bsd/issues/new/choose). None logged yet.

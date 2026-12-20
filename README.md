@@ -16,7 +16,7 @@ Modularity and Gross–Zagier–Kolyvagin give rank equality and finiteness of t
 
 Run `./verify_all.sh` with Python 3, python-flint, PARI/GP, the Lean toolchain in lean/lean-toolchain and Tectonic. B5 checks the analytic bounds and three possible zero configurations. B8 checks the four bases, real periods, regulators and coefficient ratios. The manuscript supplies the complex analysis.
 
-[Work a small example](examples/worked_run.py) · [Paper](arxiv_submission/BSD_Residual.tex) · [Review and verification](FOR_REVIEWERS.md) · [Open statements](OPEN_STATEMENTS.md)
+[Work a small example](examples/worked_run.py) · [Paper](arxiv_submission/BSD_Residual.tex) · [Review, corrections and reports](FOR_REVIEWERS.md) · [Open statements](OPEN_STATEMENTS.md)
 
 Verify: `./verify_all.sh` (Lean 4, live arithmetic checks, manifest, PDF and theorem ledger).
 
