@@ -10,6 +10,11 @@ import html
 import json
 from pathlib import Path
 
+if __package__:
+    from . import sop_gate
+else:
+    import sop_gate
+
 ROOT = Path(__file__).resolve().parent.parent
 DAG_PATH = ROOT / "docs" / "governance" / "THEOREM_DAG.json"
 
@@ -107,7 +112,10 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--outdir", default="_site")
     args = parser.parse_args()
-    dag = json.loads(DAG_PATH.read_text(encoding="utf-8"))
+    dag = json.loads(DAG_PATH.read_text(encoding="utf-8"), object_pairs_hook=sop_gate.unique_keys)
+    paper = (ROOT / dag["paper"]).read_text(encoding="utf-8")
+    open_question = (ROOT / "OPEN_STATEMENTS.md").read_bytes()
+    sop_gate.validate(dag, paper, open_question.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n"))
     pdf_name = Path(dag["paper"]).stem + ".pdf"
     rows = []
     for k, meta in dag.get("nodes", {}).items():
@@ -149,7 +157,7 @@ a.btn{{display:inline-block;padding:0.5rem 0.9rem;background:#0f172a;color:#fff;
 """
     out = Path(args.outdir)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "OPEN_STATEMENTS.txt").write_bytes((ROOT / "OPEN_STATEMENTS.md").read_bytes())
+    (out / "OPEN_STATEMENTS.txt").write_bytes(open_question)
     (out / "index.html").write_text(page, encoding="utf-8")
     print(f"PAGES PASS: wrote {out / 'index.html'}")
     return 0
