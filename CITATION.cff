@@ -1,5 +1,7 @@
 cff-version: 1.2.0
-message: "If you use these theorems, Lean 4 proofs, or verifiers, please cite this repository."
+message: "Cite the paper when discussing a theorem. For a reproduced calculation or Lean build, also give the Git commit you ran."
+url: "https://thecosmicpattern.github.io/bsd/"
+repository-code: "https://github.com/TheCosmicPattern/bsd"
 title: "Integral Annihilator Homotopies, the Binary Height Wall, and Height-2 Honda Formal-Group Gains for Elliptic Curves"
 authors:
   - name: "TheCosmicPattern"
