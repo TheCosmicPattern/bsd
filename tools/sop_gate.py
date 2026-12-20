@@ -80,7 +80,10 @@ def validate(dag, text, md):
                 f"wrong standing for {key}")
         require((key in frontier) == (env == "remark") == (standing == "Open"),
                 f"invalid environment at {key}")
-        require(raw == ",".join(meta["deps"]), f"dependency mismatch at {key}")
+        # Each prerequisite is a graph edge. Reordering the list preserves
+        # those edges. A duplicate cannot stand in for a missing prerequisite.
+        declared = [label.strip() for label in raw.split(",")] if raw.strip() else []
+        require(sorted(declared) == sorted(meta["deps"]), f"dependency mismatch at {key}")
         if key in frontier:
             require(title == "Exact Open Frontier", "unknown endpoint heading")
             require(text[h.end():].startswith("\n" + tex_body(meta) + "\n" + r"\end{remark}"),
@@ -110,6 +113,19 @@ def main():
     text = paper.read_text()
     md = (ROOT / "OPEN_STATEMENTS.md").read_text()
     validate(dag, text, md)
+    for header in HEADER.finditer(text):
+        labels = header[1].split(",")
+        if len(labels) < 2:
+            continue
+        before, after = text[:header.start(1)], text[header.end(1):]
+        validate(dag, before + ", ".join(reversed(labels)) + after, md)
+        duplicate = [labels[0], *labels[:-1]]
+        try:
+            validate(dag, before + ",".join(duplicate) + after, md)
+        except ValueError as error:
+            require(str(error) == f"dependency mismatch at {header[5]}", str(error))
+        else:
+            raise ValueError(f"accepted a repeated edge replacing a prerequisite at {header[5]}")
     for count, (t, m) in enumerate(mutations(dag, text, md), 1):
         try:
             validate(dag, t, m)
