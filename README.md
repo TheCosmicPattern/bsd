@@ -1,6 +1,6 @@
 # Birch–Swinnerton-Dyer — heights, integral annihilators and rank
 
-**Equal determinants need not give equal integral annihilators.** The matrices $\operatorname{diag}(1,4)$ and $\operatorname{diag}(2,2)$ both have determinant 4, but their cokernels have exponent 4 and 2 respectively. A regulator reading alone does not determine the integral relation.
+**Equal determinants need not give equal integral annihilators.** The matrices $\operatorname{diag}(1,4)$ and $\operatorname{diag}(2,2)$ both have determinant 4, but their cokernels have exponent 4 and 2 respectively. A regulator reading alone does not determine the integral relation. For finite-free rationally acyclic complexes an attained annihilator and [modular homology counts](SCENE.md#read-the-torsion-profile-directly-from-modular-homology) determine the entire finite integral homology profile.
 
 This investigation develops integral comparison and height obstructions for elliptic curves, including ordinary and supersingular formal-group behavior. Exact algebraic statements and rank-specific examples (PARI/GP and Arb) are distinct from the still-open higher-rank all-place comparison required for general BSD.
 
@@ -12,7 +12,7 @@ Verify: `./verify_all.sh` (Lean 4, live arithmetic checks, manifest, PDF and the
 
 ## 1. Results and examples
 
-1. **Integral chain homotopy & Bezout support bound (`Theorem 1`):** Any bounded $\mathbb{Q}$-acyclic free $\mathbb{Z}$-complex admits $dH + Hd = M I$, bounding cohomology support globally to primes dividing $M$ and Bezout-combining multiple certificates to $\gcd_j M_j$. Explicit Smith-vs.-determinant twin: $\operatorname{diag}(1,4)$ vs. $\operatorname{diag}(2,2)$ share determinant `4` yet have distinct minimal annihilators `4` vs. `2`.
+1. **Integral chain homotopy & Bezout support bound (`Theorem 1`):** Any bounded $\mathbb{Q}$-acyclic complex of finitely generated free $\mathbb{Z}$-modules admits $dH + Hd = M I$, bounding cohomology support globally to primes dividing $M$ and Bezout-combining multiple certificates to $\gcd_j M_j$. Explicit Smith-vs.-determinant twin: $\operatorname{diag}(1,4)$ vs. $\operatorname{diag}(2,2)$ share determinant `4` yet have distinct minimal annihilators `4` vs. `2`.
 2. **Binary height wall & arbitrary-rank Kummer formula (`Theorem 2`):** Every real bilinear pairing on an exponent-2 group vanishes identically (`Theorem H2`), forbidding real Néron–Tate heights from factoring through $E[2]$; conversely, any global annihilator $M$ of $\mathrm{III}(E/\mathbb{Q})$ yields $|\mathrm{III}(E)| = |\operatorname{Sel}_M(E)|/(M^r |E(\mathbb{Q})[M]|)$ at arbitrary rank $r$.
 3. **Ordinary ($h=1$) vs. supersingular ($h=2$) Honda formal-group carry gain (`Theorem 3`):** Divided-power exponential valuations stall at $v_p(c_{1+m(p-1)}) = 0$ at ordinary primes ($h=1$) and gain linearly at $v_p(c_{1+m(p^2-1)}) \ge m p$ at supersingular primes ($h=2$), verified live on `11a1` (`p = 7` stall `[0,0,0]` vs. `p = 2` gain `[2,5,6,9,10]`).
 4. **Live PARI/GP & Arb multi-rank suite (`Proposition 4`):** Exact 2-descent proves $\mathrm{III}[2^\infty] = 0$ on `11a1, 37a1, 389a1, 5077a1, 234446a1` (ranks `0..4`) vs. $(\mathbb{Z}/2)^2$ on the quadratic-twist failing twin $y^2 = x^3 - 17^2 x$, plus quadratic-twist sign flips and outward-rounded Arb Mellin enclosures for $\Lambda_E^{(r)}(1) > 0$.
