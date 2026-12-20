@@ -138,13 +138,13 @@ code{{background:#f1f5f9;padding:0.12rem 0.32rem;border-radius:4px}}
 a.btn{{display:inline-block;padding:0.5rem 0.9rem;background:#0f172a;color:#fff;text-decoration:none;border-radius:6px;margin-right:0.6rem}}
 </style></head><body>
 <h1>{html.escape(dag['problem'])}</h1>
-<p><a class="btn" href="{html.escape(pdf_name)}">Compiled Manuscript PDF</a> <a href="OPEN_STATEMENTS.txt">Exact open question (TeX source)</a></p>
+<p><a class="btn" href="{html.escape(pdf_name)}">Read the paper (PDF)</a> <a href="OPEN_STATEMENTS.txt">Read the open question (plain text with formulas)</a></p>
 <h2>Theorem Dependency Graph</h2>
-<figure>{_render_svg(dag)}</figure>
+<figure><figcaption>Each line connects a prerequisite on the left to a claim on the right. Dashed lines lead into the open question. The table below gives the status of each claim.</figcaption>{_render_svg(dag)}</figure>
 <h2>Claim Standing Table</h2>
 <table><thead><tr><th>Label</th><th>Statement</th><th>Standing</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table>
-<p>Reproduce everything locally in one command: <code>./verify_all.sh</code></p>
+<p>Run <code>./verify_all.sh</code> from a checkout to reproduce the finite checks, build the Lean proofs and compile the paper. The open question above still requires a mathematical argument.</p>
 </body></html>
 """
     out = Path(args.outdir)
