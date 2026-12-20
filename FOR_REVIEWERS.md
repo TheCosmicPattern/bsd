@@ -45,6 +45,6 @@ B7 distinguishes sublattice index three from height determinant ratio nine. The 
 
 B8 now certifies saturation of the four proposed bases by finite height searches. The index-three comparison in B7 alone gave a relative index. A second index-three list occurs at rank four. B5 now uses 22,000 coefficients at conductor 234446 and degree 399, tightening the earlier $10^{-36}$ radius to $10^{-51}$. Neither radius establishes exact coincidence.
 
-## Outside reports
+## Questions and verification reports
 
-External counterexamples and audit notes are tracked here and via [the issue templates](https://github.com/TheCosmicPattern/bsd/issues/new/choose). None logged yet.
+The project opened [the higher-rank comparison question](https://github.com/TheCosmicPattern/bsd/issues/1). Add evidence about that question to its thread. When reporting a numerical discrepancy, include the curve, the quantity calculated, its normalization, the revision and the command. For an enclosure, include its endpoints so that someone else can compare the same quantity at the same precision. [Report a verification discrepancy or a proof objection.](https://github.com/TheCosmicPattern/bsd/issues/new/choose)
