@@ -5,7 +5,9 @@ from __future__ import annotations
 if not __debug__:
     raise SystemExit("Refuse optimized Python: all checks must remain active.")
 
+import os
 from pathlib import Path
+import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -38,7 +40,19 @@ def main() -> int:
         if line.strip() and not line.strip().startswith("#")
     }
     actual = collect_files()
-    missing_from_manifest = sorted(actual - listed)
+    # Build products can be ignored while an explicitly shipped file in the
+    # same directory still belongs to the release. Archives have no Git index.
+    tracked = set()
+    if (ROOT / ".git").exists():
+        names = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT)
+        tracked.update(os.fsdecode(name) for name in names.split(b"\0") if name)
+    for name in tracked | listed:
+        if Path(name).is_absolute() or ".." in Path(name).parts:
+            continue
+        path = ROOT / name
+        if path.is_file() or path.is_symlink():
+            actual.add(name)
+    missing_from_manifest = sorted((actual | tracked) - listed)
     missing_from_disk = sorted(listed - actual)
     if missing_from_manifest or missing_from_disk:
         if missing_from_manifest:
