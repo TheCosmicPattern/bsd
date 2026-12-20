@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/sop_gate.py -- LTX-0 claim-typing gate, DAG acyclicity, and live tectonic compile (<= 1.0pt overfull)."""
+"""Validate the paper's declared dependencies and open question, then exercise negative cases."""
 from __future__ import annotations
 import argparse
 import json
@@ -10,106 +10,132 @@ import subprocess
 import sys
 import tempfile
 
-ROOT = Path(__file__).resolve().parent.parent
-DAG_PATH = ROOT / "docs" / "governance" / "THEOREM_DAG.json"
+if not __debug__:
+    raise SystemExit("Refuse optimized Python: all checks must remain active.")
+
+ROOT = Path(__file__).resolve().parents[1]
+DAG_PATH = ROOT / "docs/governance/THEOREM_DAG.json"
+HEADER = re.compile(
+    r"^% \\uses\{([^}]*)\}\n\\begin\{(theorem|proposition|corollary|lemma|remark)\}"
+    r"\[([^\n]+); (Open|Measured|Conditional|Unconditional)\]\\label\{([^}]+)\}", re.M)
+ENV = re.compile(r"\\begin\{(?:theorem|proposition|corollary|lemma|remark)\}")
 
 
-def check_acyclic(all_deps: dict[str, list[str]]) -> None:
-    visiting: set[str] = set()
-    visited: set[str] = set()
+def require(ok, reason):
+    if not ok:
+        raise ValueError(reason)
 
-    def dfs(node: str) -> None:
-        if node in visiting:
-            raise AssertionError(f"Cycle detected in THEOREM_DAG.json at {node}")
-        if node in visited:
+
+def unique_keys(pairs):
+    require(len(dict(pairs)) == len(pairs), "duplicate DAG key")
+    return dict(pairs)
+
+
+def tex_body(meta):
+    target = re.sub(r"\$\$(.*?)\$\$", lambda m: r"\[" + m[1] + r"\]", meta["target"])
+    return "\n\n".join((meta["statement"], target, meta["consequence"]))
+
+
+def markdown(key, meta):
+    return (f"# Open Statements\n\n## Open Target (\x60{key}\x60)\n\n"
+            f"{meta['statement']}\n\n{meta['target']}\n\n{meta['consequence']}\n\n"
+            "**Current standing** — Open.\n")
+
+
+def validate(dag, text, md):
+    nodes, frontier = dag["nodes"], dag["open"]
+    require(nodes and len(frontier) == 1 and not nodes.keys() & frontier.keys(), "invalid partitions")
+    graph = {**nodes, **frontier}
+    done, visiting = set(), set()
+
+    def visit(k):
+        require(k in graph and k not in visiting, f"cycle or unknown dependency at {k}")
+        if k in done:
             return
-        visiting.add(node)
-        for dep in all_deps.get(node, []):
-            assert dep in all_deps, f"Unknown dependency {dep!r} referenced by {node!r}"
-            dfs(dep)
-        visiting.remove(node)
-        visited.add(node)
+        visiting.add(k)
+        deps = graph[k]["deps"]
+        require(len(deps) == len(set(deps)), f"duplicate edge at {k}")
+        for dep in deps:
+            require(dep not in frontier, f"open prerequisite at {k}")
+            visit(dep)
+        visiting.remove(k)
+        done.add(k)
 
-    for k in all_deps:
-        dfs(k)
+    for k in graph:
+        visit(k)
+    headers = list(HEADER.finditer(text))
+    require(len(headers) == len(ENV.findall(text)) == len(graph), "untyped or missing environment")
+    seen = set()
+    for h in headers:
+        raw, env, title, standing, key = h.groups()
+        require(key in graph and key not in seen, f"unknown or duplicate label {key}")
+        require(text.count(r"\label{" + key + "}") == 1, f"label multiplicity for {key}")
+        seen.add(key)
+        meta = graph[key]
+        expected = "open" if key in frontier else meta["standing"]
+        require(standing.lower() == expected and (key in frontier) == key.startswith("open:"),
+                f"wrong standing for {key}")
+        require((key in frontier) == (env == "remark") == (standing == "Open"),
+                f"invalid environment at {key}")
+        require(raw == ",".join(meta["deps"]), f"dependency mismatch at {key}")
+        if key in frontier:
+            require(title == "Exact Open Frontier", "unknown endpoint heading")
+            require(text[h.end():].startswith("\n" + tex_body(meta) + "\n" + r"\end{remark}"),
+                    "endpoint domain, target or consequence changed in paper")
+            require(md == markdown(key, meta), "endpoint differs in OPEN_STATEMENTS.md")
 
 
-def main() -> int:
+def mutations(dag, text, md):
+    k, meta = next(iter(dag["open"].items()))
+    start = text.index(r"\label{" + k + "}")
+    for phrase in (meta["statement"], meta["consequence"], tex_body(meta).split("\n\n")[1]):
+        i = text.index(phrase, start)
+        yield text[:i] + "Altered " + text[i:], md
+    yield text.replace("Exact Open Frontier; Open", "Exact Open Frontier; Unconditional"), md
+    yield text.replace(r"\label{" + k + "}", ""), md
+    yield text + "\n" + r"\label{" + k + "}", md
+    yield text.replace(r"% \uses{", r"% \uses{missing,", 1), md
+    yield text, md + "This problem has been solved.\n"
+
+
+def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--latex", action="store_true")
     args = parser.parse_args()
-
-    dag = json.loads(DAG_PATH.read_text(encoding="utf-8"))
-    tex_path = ROOT / dag["paper"]
-    text = tex_path.read_text(encoding="utf-8")
-
-    nodes = dag.get("nodes", {})
-    opn = dag.get("open", {})
-    all_deps: dict[str, list[str]] = {}
-    for k, meta in nodes.items():
-        all_deps[k] = list(meta.get("deps", []))
-    for k, meta in opn.items():
-        all_deps[k] = list(meta.get("deps", []))
-    check_acyclic(all_deps)
-
-    # LTX-0 & LTX-1: check every node & open label exists with matching % \uses{} and honest standing
-    for k, meta in nodes.items():
-        label_pat = rf"\\label\{{{re.escape(k)}\}}"
-        m = re.search(label_pat, text)
-        assert m, f"LTX-0 FAIL: missing \\label{{{k}}} in {tex_path.name}"
-        window = text[max(0, m.start() - 260):m.end() + 40]
-        standing = meta["standing"].lower()
-        assert standing in window.lower(), f"LTX-0 FAIL: standing {standing!r} not declared near \\label{{{k}}}"
-        um = re.search(r"%\s*\\uses\{([^}]*)\}", window)
-        assert um, f"LTX-1 FAIL: missing % \\uses{{...}} above \\label{{{k}}}"
-        tex_deps = [d.strip() for d in um.group(1).split(",") if d.strip()]
-        assert sorted(tex_deps) == sorted(meta.get("deps", [])), (
-            f"LTX-1 FAIL: \\uses{{{tex_deps}}} != DAG deps {meta.get('deps', [])} for {k}"
-        )
-
-    for k, meta in opn.items():
-        label_pat = rf"\\label\{{{re.escape(k)}\}}"
-        m = re.search(label_pat, text)
-        assert m, f"LTX-0 FAIL: open target \\label{{{k}}} missing in {tex_path.name}"
-        window = text[max(0, m.start() - 260):m.end() + 40]
-        assert "open" in window.lower(), f"LTX-0 FAIL: open target {k} must be explicitly marked Open"
-        assert "unconditional" not in window.lower(), f"LTX-0 FAIL: open target {k} must not claim Unconditional"
-        um = re.search(r"%\s*\\uses\{([^}]*)\}", window)
-        assert um, f"LTX-1 FAIL: missing % \\uses{{...}} above open target \\label{{{k}}}"
-        tex_deps = [d.strip() for d in um.group(1).split(",") if d.strip()]
-        assert sorted(tex_deps) == sorted(meta.get("deps", [])), (
-            f"LTX-1 FAIL: \\uses{{{tex_deps}}} != DAG deps {meta.get('deps', [])} for {k}"
-        )
-
-    print(f"LTX-0/1 PASS: {len(nodes)} proved/measured/conditional + {len(opn)} open node(s) verified acyclic & typed.")
-
+    dag = json.loads(DAG_PATH.read_text(), object_pairs_hook=unique_keys)
+    paper = ROOT / dag["paper"]
+    text = paper.read_text()
+    md = (ROOT / "OPEN_STATEMENTS.md").read_text()
+    validate(dag, text, md)
+    for count, (t, m) in enumerate(mutations(dag, text, md), 1):
+        try:
+            validate(dag, t, m)
+        except ValueError:
+            continue
+        raise ValueError(f"accepted mutation {count}")
+    print(f"LTX-0/1 PASS: {len(dag['nodes'])} typed nodes, one synchronized open target, "
+          f"{count} rejected mutations. Proof review remains separate.")
     if args.latex:
         tectonic = shutil.which("tectonic")
-        if not tectonic:
-            print("LTX-4 SKIP: tectonic not found on PATH.")
-            return 0
+        require(tectonic, "LTX-4 requires tectonic")
         with tempfile.TemporaryDirectory() as td:
-            res = subprocess.run(
-                [tectonic, "--outdir", td, str(tex_path)],
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            combined = res.stdout + "\n" + res.stderr
-            if res.returncode != 0:
-                print(combined, file=sys.stderr)
-                return res.returncode
-            assert "Undefined reference" not in combined and "There were undefined references" not in combined, (
-                f"LTX-4 FAIL: undefined LaTeX references:\n{combined}"
-            )
-            overfulls = re.findall(r"Overfull \\hbox \(([0-9.]+)pt too wide\)", combined)
-            bad = [float(x) for x in overfulls if float(x) > 1.0]
-            assert not bad, f"LTX-4 FAIL: overfull hbox > 1.0pt detected: {bad}\n{combined}"
-            pdf_out = Path(td) / (tex_path.stem + ".pdf")
-            assert pdf_out.exists() and pdf_out.stat().st_size > 10_000, "LTX-4 FAIL: missing or tiny PDF"
-            print(f"LTX-4 PASS: tectonic compiled {pdf_out.name} ({pdf_out.stat().st_size} bytes, 0 overfull > 1pt, 0 undef refs).")
-    return 0
+            res = subprocess.run([tectonic, "--keep-logs", "--outdir", td, str(paper)],
+                                 capture_output=True, text=True)
+            log = Path(td) / (paper.stem + ".log")
+            output = res.stderr + res.stdout
+            require(res.returncode == 0 and log.is_file(), output)
+            combined = log.read_text(errors="replace") + output
+            bad = re.findall(r"(?im)^.*(?:undefined (?:references?|citations?)|"
+                             r"(?:reference|citation).*undefined|multiply defined|"
+                             r"overfull \\[hv]box).*", combined)
+            require(not bad, "\n".join(bad))
+            pdf = Path(td) / (paper.stem + ".pdf")
+            require(pdf.stat().st_size > 10000 and pdf.read_bytes().startswith(b"%PDF-"), "bad PDF")
+            site = ROOT / "_site"
+            site.mkdir(exist_ok=True)
+            shutil.copyfile(pdf, site / pdf.name)
+            print("LTX-4 PASS: compiled PDF, no overfull boxes or unresolved references in log.")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

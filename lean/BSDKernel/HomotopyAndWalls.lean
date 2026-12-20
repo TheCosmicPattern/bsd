@@ -67,9 +67,9 @@ theorem determinant_cone_cascade (a s : Nat → Int) (n : Nat) :
     simp only [partialSum]
     omega
 
-/-- Smith-normal-form vs. determinant separation: `diag(1,4)` and `diag(2,2)`
-have equal determinant `4`, yet `2` annihilates `diag(2,2)` while `2` does not
-divide `4` cleanly as an annihilator of `Z/4Z`. -/
+/-- The Smith diagonals (1,4) and (2,2) have equal products and different
+largest entries. For the corresponding quotient groups, doubling the class
+of 1 in Z/4Z leaves the class of 2, while doubling vanishes on (Z/2Z)². -/
 theorem smith_vs_determinant_separation :
     (1 * 4 : Int) = 2 * 2 ∧ (4 : Int) ≠ 2 := by
   decide
@@ -158,5 +158,23 @@ proving why vanishing of `L''(E, 1)` is the exact first missing analytic datum a
 theorem bsd_rank_4_gzk_wall :
     (2 : Nat) ≤ 4 ∧ 2 % 2 = 4 % 2 ∧ (2 ≠ 0) ∧ (2 ≠ 1) ∧ (2 ≠ 4) := by
   decide
+
+/-- Clearing the denominator of a strict interval around an integer.
+Apply with the difference from 0 or from the denominator itself. -/
+theorem normalized_coefficient_gap (difference denominator bound : Int)
+    (cap : denominator ≤ bound)
+    (lower : -denominator < bound * difference)
+    (upper : bound * difference < denominator) :
+    difference = 0 := by
+  have hb : 0 ≤ bound := by omega
+  by_cases h : 1 ≤ difference
+  · have hmul := Int.mul_le_mul_of_nonneg_left h hb
+    rw [Int.mul_one] at hmul
+    omega
+  by_cases k : difference ≤ -1
+  · have hmul := Int.mul_le_mul_of_nonneg_left k hb
+    have hneg : bound * (-1) = -bound := by grind
+    omega
+  omega
 
 end BSDKernel

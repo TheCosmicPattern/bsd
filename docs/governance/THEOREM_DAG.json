@@ -10,7 +10,9 @@
     "thm:bsd_walls": {
       "name": "Binary height wall (Theorem H2) and arbitrary-rank Kummer formula",
       "standing": "unconditional",
-      "deps": ["thm:bsd_homotopy"]
+      "deps": [
+        "thm:bsd_homotopy"
+      ]
     },
     "thm:bsd_honda": {
       "name": "Ordinary (h=1) stall vs. supersingular (h=2) Honda formal-group carry gain",
@@ -20,28 +22,70 @@
     "prop:bsd_suite": {
       "name": "PARI/GP 2-descent (ranks 0..4), twist flip, formal-group exp, and Arb Mellin",
       "standing": "measured",
-      "deps": ["thm:bsd_walls", "thm:bsd_honda"]
+      "deps": [
+        "thm:bsd_walls",
+        "thm:bsd_honda"
+      ]
     },
     "thm:bsd_twist_idempotents": {
       "name": "Quadratic-twist parity cocycle, supersingular invariance, and 3^k ramified-OFF idempotents",
       "standing": "unconditional",
-      "deps": ["thm:bsd_honda"]
+      "deps": [
+        "thm:bsd_honda"
+      ]
     },
     "thm:bsd_ten_interrogative_eversion": {
-      "name": "Neron-Tate Schur regulator tower, 3-state Frobenius switch, and faithful twist minimal packing",
+      "name": "Neron-Tate Schur pivots with lattice index, 3-state Frobenius switch, and faithful twist minimal packing",
       "standing": "unconditional",
-      "deps": ["thm:bsd_walls", "thm:bsd_twist_idempotents"]
+      "deps": [
+        "thm:bsd_walls",
+        "thm:bsd_twist_idempotents"
+      ]
     },
     "thm:bsd_rank_0123_closure": {
       "name": "Exact rank 0-3 analytic-algebraic closure bridge (Schur + 2-descent + GZK + Arb) and sharp r=4 wall",
       "standing": "unconditional",
-      "deps": ["prop:bsd_suite", "thm:bsd_ten_interrogative_eversion"]
+      "deps": [
+        "prop:bsd_suite",
+        "thm:bsd_ten_interrogative_eversion"
+      ]
+    },
+    "thm:bsd_cluster": {
+      "name": "Four zeros within 10^(-51) at conductor 234446 and a contour test for coincidence",
+      "standing": "unconditional",
+      "deps": [
+        "prop:bsd_suite",
+        "thm:bsd_rank_0123_closure"
+      ]
+    },
+    "thm:bsd_bases": {
+      "name": "Integral bases and normalized coefficients on four curves",
+      "standing": "unconditional",
+      "deps": [
+        "prop:bsd_suite",
+        "thm:bsd_ten_interrogative_eversion",
+        "thm:bsd_rank_0123_closure",
+        "thm:bsd_cluster",
+        "thm:bsd_homotopy"
+      ]
     }
   },
   "open": {
     "open:bsd_endpoint": {
-      "statement": "Curve-native all-place acyclic integral analytic-to-Selmer comparison and finite-support annihilator at arbitrary rank r >= 2 (and rank equality past the r=4 L''(1)=0 wall).",
-      "deps": ["thm:bsd_homotopy", "thm:bsd_walls", "thm:bsd_honda", "prop:bsd_suite", "thm:bsd_twist_idempotents", "thm:bsd_ten_interrogative_eversion", "thm:bsd_rank_0123_closure"]
+      "statement": "For every elliptic curve over the rationals of rank at least two, construct an all-place acyclic integral comparison with a single global integral annihilator of finite support.",
+      "deps": [
+        "thm:bsd_homotopy",
+        "thm:bsd_walls",
+        "thm:bsd_honda",
+        "prop:bsd_suite",
+        "thm:bsd_twist_idempotents",
+        "thm:bsd_ten_interrogative_eversion",
+        "thm:bsd_rank_0123_closure",
+        "thm:bsd_cluster",
+        "thm:bsd_bases"
+      ],
+      "target": "Require $j_E:C_{\\mathrm{an}}(E)\\to C_{\\mathrm{sel}}(E)$ and $q_E$ to respect Poitou--Tate duality, real height pairings and bad and Archimedean localizations. The rank problem already includes deciding $L''(E,1)=0$ for 234446a1 at algebraic rank four.",
+      "consequence": "The comparison must return equality of analytic and algebraic ranks, finiteness of the Tate--Shafarevich group and the refined leading Taylor coefficient."
     }
   }
 }

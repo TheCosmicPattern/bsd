@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """tools/check_manifest.py -- Verify every tracked repo file is listed in docs/governance/MANIFEST.txt."""
 from __future__ import annotations
+
+if not __debug__:
+    raise SystemExit("Refuse optimized Python: all checks must remain active.")
+
 from pathlib import Path
 import sys
 

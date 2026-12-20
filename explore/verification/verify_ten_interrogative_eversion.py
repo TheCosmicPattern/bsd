@@ -123,10 +123,19 @@ S389_1 = H389[1,1];
 S389_2 = H389[2,2] - H389[1,2]^2 / H389[1,1];
 print("R389=", matdet(H389), ",", S389_1, ",", S389_2, ",", abs(matdet(H389) - S389_1*S389_2));
 E5077 = ellinit([0,0,1,-7,6]);
-H5077 = ellheightmatrix(E5077, [[1,0],[2,0],[0,2]]);
+Q = [[1,0],[2,0],[0,2]];
+P = [[-3,0],[-1,3],[11,35]];
+U = [-1,0,-1;-1,-1,1;0,-1,-1];
+if(abs(matdet(U))!=3,error("wrong index"));
+for(j=1,3,my(R=[0]);for(i=1,3,R=elladd(E5077,R,ellmul(E5077,Q[i],U[i,j])));if(R!=P[j],error("point relation")));
+H5077 = ellheightmatrix(E5077,Q);
+HP = ellheightmatrix(E5077,P);
+if(abs(matdet(HP)-9*matdet(H5077))>1e-32,error("Gram transport"));
+print("INDEX5077=",abs(matdet(U)));
 S5077_1 = H5077[1,1];
 S5077_2 = H5077[2,2] - H5077[1,2]^2 / H5077[1,1];
-S5077_3 = matdet(H5077) / matdet(H5077[1..2, 1..2]);
+g = H5077[1..2,3];
+S5077_3 = H5077[3,3] - g~ * H5077[1..2,1..2]^(-1) * g;
 print("R5077=", matdet(H5077), ",", S5077_1, ",", S5077_2, ",", S5077_3, ",", abs(matdet(H5077) - S5077_1*S5077_2*S5077_3));
 P3dep = elladd(E389, [-1,1], [0,0]);
 H389dep = ellheightmatrix(E389, [[-1,1],[0,0],P3dep]);
@@ -136,6 +145,7 @@ print("ROOTS=", ellrootno(E11), ",", ellrootno(E37), ",", ellrootno(E389), ",", 
 quit;
 """
     proc = subprocess.run(["gp", "-q"], input=gp_script, text=True, capture_output=True, check=True)
+    assert "***" not in proc.stderr and "INDEX5077=3" in proc.stdout.splitlines()
     twists: List[Tuple[int, int, int, int, int, int]] = []
     vals: Dict[str, List[float]] = {}
     roots: List[int] = []
@@ -189,6 +199,14 @@ quit;
     assert sorted(set(reads["WHAT"])) == [-2, 0, 2]   # ordinary p=7: 3-way switch
     assert sorted(set(reads["WHEN"])) == [0]          # supersingular p=19: 100% invariant
 
+    # Distinct codomains need not cut distinct fibers.
+    def same(q, i, j):
+        return reads[q][i] == reads[q][j]
+    for i in range(12):
+        for j in range(12):
+            assert same("WHAT",i,j) == same("HOW",i,j) == same("WHY",i,j)
+            assert same("WHEN",i,j) and same("WITH",i,j)
+    assert any(t[3] == 0 for t in twists)  # d=-19 is ramified
     # Law 1 four-face balance across all 10 faithful role bindings
     cod_sizes = {"WHY": 3, "HOW": 3, "WHICH": 3, "WAY": 2, "WHETHER": 2}
     for q in INTERROGATIVES_10:
@@ -219,7 +237,7 @@ quit;
 
     print(
         f"B7 PASS: exact 3-state ramified-OFF idempotents (vs +1/4 leak), live PARI/GP Neron-Tate "
-        f"Schur regulator tower R(37a1)={vals['R37'][0]:.4f}, R(389a1)=S1*S2={vals['R389'][0]:.4f}, "
+        f"index-3 point transport (det ratio 9), height determinants R(37a1)={vals['R37'][0]:.4f}, R(389a1)=S1*S2={vals['R389'][0]:.4f}, "
         f"R(5077a1)=S1*S2*S3={vals['R5077'][0]:.4f} (dependent twin |det|={vals['DEP389'][0]:.1e}), "
         f"exact r=0..3 GZK+Schur+parity rank closure (isolating L''(1)=0 at r=4), and "
         f"faithful 10-role size-2 minimal packing ('WHERE','WAY') = (d mod 11, sgn(d)) (L1c)."

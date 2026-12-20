@@ -1,8 +1,20 @@
 # Birch–Swinnerton-Dyer — heights, integral annihilators and rank
 
 **Equal determinants need not give equal integral annihilators.** The matrices $\operatorname{diag}(1,4)$ and $\operatorname{diag}(2,2)$ both have determinant 4, but their cokernels have exponent 4 and 2 respectively. A regulator reading alone does not determine the integral relation. For finite-free rationally acyclic complexes an attained annihilator and [modular homology counts](SCENE.md#read-the-torsion-profile-directly-from-modular-homology) determine the entire finite integral homology profile.
+**Four zeros of the completed $L$-function of $\texttt{234446a1}$ lie within $10^{-51}$ of the center, counted with multiplicity.** There are no others out to $10^{-2}$. The rational point group has rank four. Do all four zeros coincide?
 
 This investigation develops integral comparison and height obstructions for elliptic curves, including ordinary and supersingular formal-group behavior. Exact algebraic statements and rank-specific examples (PARI/GP and Arb) are distinct from the still-open higher-rank all-place comparison required for general BSD.
+[Theorem 8](arxiv_submission/BSD_Residual.tex#L160) gives two ways to tell. The contour moment $J$ returns twice the signed square of the displacement. If a pair splits, $F(x)F(ix)$ turns negative exactly inside its radius, where $F(z)=\Lambda_E(1+z)$. A finite interval containing zero for $F''(0)$ leaves both ranks two and four possible.
+
+[Theorem 9](arxiv_submission/BSD_Residual.tex#L285) proves that $(4,3),(5,-2),(6,-1),(8,7)$ generate the full rational point group of this curve. A second list of four independent points misses two of the three cosets. Using its determinant would divide the normalized coefficient by nine. With the full regulator the normalized fourth coefficient lies within $10^{-100}$ of one.
+
+At [four good primes](arxiv_submission/BSD_Residual.tex#L370), every proper selection of the local parity readings admits every tuple. Together they admit 16 of 32. Even all parity readings miss the index-three defect. Reduction modulo triples at 313 distinguishes all three cosets.
+
+There is an exact test. If the **first nonzero** normalized coefficient is rational with denominator at most $10^{100}$, the four zeros coincide and that coefficient equals one. If the central order is two, its normalized coefficient has absolute value strictly between zero and $10^{-100}$. Establishing the arithmetic premise remains open.
+
+Modularity and Gross–Zagier–Kolyvagin give rank equality and finiteness of the Tate–Shafarevich group at analytic rank at most one. For the first four benchmarks, descent, parity and derivative bounds give rank equality through rank three. The full higher-rank comparison must also recover the leading coefficient. It must account for Frobenius weights, quadratic-twist trace flips, the prime powers lost in a determinant and the vanishing of real pairings on binary torsion.
+
+Run `./verify_all.sh` with Python 3, python-flint, PARI/GP, the Lean toolchain in lean/lean-toolchain and Tectonic. B5 checks the analytic bounds and three possible zero configurations. B8 checks the four bases, real periods, regulators and coefficient ratios. The manuscript supplies the complex analysis.
 
 [Work a small example](examples/worked_run.py) · [Paper](arxiv_submission/BSD_Residual.tex) · [Review and verification](FOR_REVIEWERS.md) · [Open statements](OPEN_STATEMENTS.md)
 
@@ -35,7 +47,9 @@ python3 -B examples/worked_run.py    # < 0.1s concrete tour
 | `thm:bsd_twist_idempotents` | Quadratic-twist parity cocycle ($w(E^d)=\chi_d(-N)w(E)$), ss invariance, & $3^k$ ramified-OFF idempotents | **unconditional** | Lean 4 (`ramified_idempotents_partition`, `supersingular_twist_invariant_vs_ordinary_flip`) + 12-twist PARI `B6` |
 | `thm:bsd_ten_interrogative_eversion` | Néron–Tate Schur regulator tower ($\det H_r = \prod S_j$), $3$-state Frobenius switch, & faithful size-$2$ twist minimal packing | **unconditional** | Lean 4 (`three_state_frobenius_twist_operator`, `neron_tate_dependent_sum_det_zero`) + live PARI `B7` |
 | `thm:bsd_rank_0123_closure` | Exact rank `0..3` analytic-algebraic closure bridge (`Schur` + `2`-descent + `GZK` + `Arb`) & sharp `r=4` `L''(1)=0` wall | **unconditional** | Lean 4 (`bsd_rank_0123_gzk_closure_logic`, `bsd_rank_4_gzk_wall`) + live PARI `B7` |
-| `open:bsd_endpoint` | Global all-place acyclic integral comparison $j_E$ and finite-support $q_E$ at $r \ge 2$ (and $L''(1)=0$ at $r \ge 4$) | **open** | Explicitly isolated (`LTX-0` enforced) |
+| `thm:bsd_cluster` | Four zeros at conductor 234446, contour moment and two-axis sign test | **unconditional** | B5 enclosures, analytic proof in manuscript |
+| `thm:bsd_bases` | Full integral bases at ranks one through four and the normalized coefficient test | **unconditional** | B8, manuscript and Lean `normalized_coefficient_gap` |
+| `open:bsd_endpoint` | Global all-place acyclic integral comparison $j_E$ and finite-support $q_E$ at $r \ge 2$ (including the question of $L''(1)=0$ for 234446a1) | **open** | Explicitly isolated (`LTX-0` enforced) |
 
 ---
 
@@ -47,3 +61,7 @@ python3 -B examples/worked_run.py    # < 0.1s concrete tour
 - **Verifier:** [`explore/verification/verify_bsd_arithmetic_and_honda.py`](explore/verification/verify_bsd_arithmetic_and_honda.py)
 
 [Explore connected scenes](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#where-does-the-argument-still-have-to-cross-scales) · [Workshop map](https://github.com/TheCosmicPattern/TheCosmicPattern).
+
+### Which lattice does the determinant measure?
+
+On `5077a1` the triples $P,Q$ in [Theorem 6(b)](arxiv_submission/BSD_Residual.tex) have the same rational span. B7 checks the point equations $P=QU$ exactly and $|\det U|=3$. The height determinants differ by a factor of nine. B8 proves saturation separately. Every coset has a representative with rational $x=a/b$ in lowest terms and $\max(|a|,b)\le1$, or the identity. All three affine pairs up to negation are recovered in the proposed basis. At conductor 234446 the corresponding bound is 26 and all 21 pairs are recovered. B7 now computes the third pivot from the off-diagonal entries. Its numerical check is separate from the exact point relations.
