@@ -43,6 +43,9 @@ def markdown(key, meta):
 
 
 def validate(dag, text, md):
+    # A full-line \uses declaration is dependency metadata. Ordinary comments
+    # may quote the paper's labels or theorem environments as examples.
+    text = re.sub(r"(^% \\uses\{[^{}\n]*\}$|\\[^\n])|%[^\n]*", r"\1", text, flags=re.M)
     nodes, frontier = dag["nodes"], dag["open"]
     require(nodes and len(frontier) == 1 and not nodes.keys() & frontier.keys(), "invalid partitions")
     graph = {**nodes, **frontier}
@@ -119,7 +122,7 @@ def main():
         tectonic = shutil.which("tectonic")
         require(tectonic, "LTX-4 requires tectonic")
         with tempfile.TemporaryDirectory() as td:
-            res = subprocess.run([tectonic, "--keep-logs", "--outdir", td, str(paper)],
+            res = subprocess.run([tectonic, "--keep-logs", "--keep-intermediates", "--outdir", td, str(paper)],
                                  capture_output=True, text=True)
             log = Path(td) / (paper.stem + ".log")
             output = res.stderr + res.stdout
@@ -131,6 +134,10 @@ def main():
             require(not bad, "\n".join(bad))
             pdf = Path(td) / (paper.stem + ".pdf")
             require(pdf.stat().st_size > 10000 and pdf.read_bytes().startswith(b"%PDF-"), "bad PDF")
+            aux = (Path(td) / (paper.stem + ".aux")).read_text()
+            emitted = set(re.findall(r"(?m)^\\newlabel\{([^{}]+)\}", aux))
+            missing = (dag["nodes"].keys() | dag["open"].keys()) - emitted
+            require(not missing, f"Registered claims missing from compiled paper: {sorted(missing)}")
             site = ROOT / "_site"
             site.mkdir(exist_ok=True)
             shutil.copyfile(pdf, site / pdf.name)
