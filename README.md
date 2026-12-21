@@ -1,12 +1,12 @@
 # Birch–Swinnerton-Dyer — Integral Annihilators, Rank-4 Bases & Formal-Group Valuations
 
-> **Location:** [`TheCosmicPattern`](https://github.com/TheCosmicPattern/TheCosmicPattern) › Scale IV (Infinite Frontiers) › **`bsd`** · **Resolution:** Lean 4 Kernel, Live PARI/GP & Arb Enclosures · **Mode:** Attack Open Frontiers · **Peers:** [`relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction) (`Lemma 2` Honda valuations) · [`exact-residuals`](https://github.com/TheCosmicPattern/exact-residuals) (Smith Normal Form) · [`hodge`](https://github.com/TheCosmicPattern/hodge) (modular homology)
+> **Navigation:** [`TheCosmicPattern`](https://github.com/TheCosmicPattern/TheCosmicPattern) › [Scene Atlas: Crossing scales](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#where-does-the-argument-still-have-to-cross-scales) › **`bsd`** · [`SCENE.md`](SCENE.md) · [Worked Example](examples/worked_run.py) · [Open Statements](OPEN_STATEMENTS.md) · Peers: [`relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction) · [`exact-residuals`](https://github.com/TheCosmicPattern/exact-residuals) · [`hodge`](https://github.com/TheCosmicPattern/hodge)
 
-**Determinants and real height pairings discard integral torsion and index-$p$ coset defects — retaining integral chain homotopies, formal-group carries, and modular homology recovers the full Mordell–Weil lattice and exposes exact regulator traps.** Inside [`TheCosmicPattern`](https://github.com/TheCosmicPattern/TheCosmicPattern)'s 16-repository loop, this Scale IV frontier combines a pure-`Init` Lean 4 kernel, live PARI/GP 2-descent, outward-rounded Arb Mellin enclosures, and an `amsart` manuscript while keeping all-place higher-rank BSD comparison explicitly isolated in [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md).
+**Equal determinants need not give equal integral annihilators ($\operatorname{diag}(1,4)$ vs. $\operatorname{diag}(2,2)$), and four zeros of the completed $L$-function of rank-4 `234446a1` lie within `10⁻⁵¹` of the center.** This investigation pairs a pure-`Init` Lean 4 kernel, live PARI/GP 2-descent, outward-rounded Arb Mellin enclosures, and an `amsart` manuscript to study integral chain homotopies, formal-group valuations, and full Mordell–Weil lattice saturation — keeping general all-place higher-rank BSD comparison and whether $L''(1) = 0$ on `234446a1` explicitly isolated in [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md).
 
 ---
 
-## Headline Findings
+## Outstanding Findings
 
 Every result below is verified live by Lean 4, PARI/GP, and Arb (`./verify_all.sh`); higher-rank all-place BSD comparison and whether $L''(1) = 0$ on `234446a1` remain explicitly open:
 
@@ -65,10 +65,10 @@ python3 -B examples/worked_run.py    # < 0.1s concrete tour
 
 ---
 
-## 3. Navigation & Workshop Synergy
+## 3. Navigation & Peer Repositories
 
 - **Manuscript & Review:** [`arxiv_submission/BSD_Residual.tex`](arxiv_submission/BSD_Residual.tex) · [`FOR_REVIEWERS.md`](FOR_REVIEWERS.md) · [`SCENE.md`](SCENE.md) · [`OPEN_STATEMENTS.md`](OPEN_STATEMENTS.md)
 - **Lean 4 & Verifier:** [`lean/BSDKernel/HomotopyAndWalls.lean`](lean/BSDKernel/HomotopyAndWalls.lean) · [`verify_bsd_arithmetic_and_honda.py`](explore/verification/verify_bsd_arithmetic_and_honda.py)
-- **Workshop Loop:** Extends height-$h$ Honda valuations (`Lemma 2`) from [`relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction), integral Smith Normal Form from [`exact-residuals`](https://github.com/TheCosmicPattern/exact-residuals), and modular-homology torsion profiles shared with [`hodge`](https://github.com/TheCosmicPattern/hodge).
+- **Peers across [`TheCosmicPattern`](https://github.com/TheCosmicPattern):** Shares height-$h$ Honda valuations (`Lemma 2`) with [`relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction), integral Smith Normal Form with [`exact-residuals`](https://github.com/TheCosmicPattern/exact-residuals), and modular-homology torsion profiles with [`hodge`](https://github.com/TheCosmicPattern/hodge).
 
 [Explore connected scenes](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#where-does-the-argument-still-have-to-cross-scales) · [Workshop Root (`TheCosmicPattern`)](https://github.com/TheCosmicPattern/TheCosmicPattern)
