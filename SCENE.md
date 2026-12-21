@@ -60,3 +60,5 @@ If the free ranks are read through the rational complex itself, the displayed eq
 The [Hodge trace obstruction](https://github.com/TheCosmicPattern/hodge/blob/main/SCENE.md#discern-the-trace-obstruction-through-modular-image-counts) now recovers finite primary profiles even when the downstairs group already has torsion; it uses the internal multiplied images rather than adjacent-degree homology. Both results are for actual available algebraic groups and complexes, not proofs that the required geometric or arithmetic comparisons exist.
 
 B7 distinguishes sublattice index three from height determinant ratio nine. The twist labels for trace at seven, character at seven and splitting type give the same partition. B6 and B7 each use twelve discriminants with ten shared.
+
+For the shared cross-workshop view of why a single scalar annihilator or determinant hides non-isomorphic torsion profiles until modular homology or kernel counts are retained, see the [Atlas primordial-cleave compass](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#navigating-across-charts-chains-and-primordial-cleaves).
