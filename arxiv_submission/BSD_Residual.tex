@@ -82,7 +82,7 @@ Across the five minimal rational elliptic curves of conductors $11,37,389,5077,2
 \end{enumerate}
 \end{proposition}
 \begin{proof}[Computational certificate]
-Executed live by \path{explore/verification/verify_bsd_arithmetic_and_honda.py} (`B1`--`B5`) via PARI/GP (\texttt{ellrank}, \texttt{elltors}, \texttt{ellglobalred}, \texttt{elltwist}, \texttt{ellformallog}, \texttt{ellan}) and \texttt{python-flint} Arb outward-rounded quadrature using $|a_n|\le 2n$ and root-number parity $w=(-1)^r$.
+Executed live by \path{explore/verification/verify_bsd_arithmetic_and_honda.py} (\texttt{B1}--\texttt{B5}) via PARI/GP (\texttt{ellrank}, \texttt{elltors}, \texttt{ellglobalred}, \texttt{elltwist}, \texttt{ellformallog}, \texttt{ellan}) and \texttt{python-flint} Arb outward-rounded quadrature using $|a_n|\le 2n$ and root-number parity $w=(-1)^r$.
 
 To see why the entire $2$-primary assertion follows, put $G=\mathrm{III}(E/\Q)$.
 PARI's \texttt{ellrank} reports $[r_1,r_2,s,L]$, where
