@@ -73,3 +73,14 @@ $$
 $$
 
 Indeed restriction gives a surjection with kernel $K$. Taking successive differences as above recovers every elementary divisor of the image. Restricting the **source** first can miss all of it. Multiplication by two on $\mathbb Z/4$ kills its order-two subgroup although its entire nonzero image has exponent two. If $K$ has exponent dividing $p^a$, the exact replacement is $f(G[p^{k+a}])\cap H[p^k]$. Every lift of a target in the image killed by $p^k$ is killed by $p^{k+a}$ because its $p^k$ multiple lies in $K$. The loss of $a$ levels is sharp on the quotient from order $p^{k+a}$ to order $p^k$ for $k\ge1$. [The trace tower](https://github.com/TheCosmicPattern/hodge/blob/main/SCENE.md#how-much-lift-is-lost-in-a-tower) uses the same calculation without presuming a splitting.
+
+
+### What disappears between the two filtrations?
+
+Retain $F_{jk}=f(G[p^j])\cap H[p^k]$ and $d_{jk}=\log_p|F_{jk}|$. The mixed difference $d_{jk}-d_{j-1,k}-d_{j,k-1}+d_{j-1,k-1}$ for $j,k>0$ is the dimension over $\mathbb F_p$ of
+
+$$
+F_{jk}/(F_{j-1,k}+F_{j,k-1}).
+$$
+
+The intersection of the denominator terms is the southwest corner. Multiplication by $p$ lands there. Counting the sum proves the formula. The nonnegative entries recover the entire size table by rectangular summation from the zero axes. They vanish for $k>j$ and $j>k+a$ by order preservation and the kernel bound above. Thus the whole map locates the loss within the strip. The [tower calculation](https://github.com/TheCosmicPattern/hodge/blob/main/SCENE.md#how-much-lift-is-lost-in-a-tower) still needs the actual subgroups for a named target.
