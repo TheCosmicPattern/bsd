@@ -62,3 +62,14 @@ The [Hodge trace obstruction](https://github.com/TheCosmicPattern/hodge/blob/mai
 B7 distinguishes sublattice index three from height determinant ratio nine. The twist labels for trace at seven, character at seven and splitting type give the same partition. B6 and B7 each use twelve discriminants with ten shared.
 
 For the shared cross-workshop view of why a single scalar annihilator or determinant hides non-isomorphic torsion profiles until modular homology or kernel counts are retained, see the [Atlas primordial-cleave compass](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#navigating-across-charts-chains-and-primordial-cleaves).
+
+
+## What does a map carry between two known torsion profiles?
+
+Even on $G=\mathbb Z/4$, the identity and multiplication by two have the same source and target. To recover what a homomorphism $f:G\to H$ carries, put $K=\ker f$ and retain the nested preimages $K_k=f^{-1}(H[p^k])$ on the finite primary groups. Then
+
+$$
+\log_p |(\operatorname{im} f)[p^k]|=\log_p |K_k|-\log_p|K|.
+$$
+
+Indeed restriction gives a surjection with kernel $K$. Taking successive differences as above recovers every elementary divisor of the image. Restricting the **source** first can miss all of it. Multiplication by two on $\mathbb Z/4$ kills its order-two subgroup although its entire nonzero image has exponent two. If $K$ has exponent dividing $p^a$, the exact replacement is $f(G[p^{k+a}])\cap H[p^k]$. Every lift of a target in the image killed by $p^k$ is killed by $p^{k+a}$ because its $p^k$ multiple lies in $K$. The loss of $a$ levels is sharp on the quotient from order $p^{k+a}$ to order $p^k$ for $k\ge1$. [The trace tower](https://github.com/TheCosmicPattern/hodge/blob/main/SCENE.md#how-much-lift-is-lost-in-a-tower) uses the same calculation without presuming a splitting.
