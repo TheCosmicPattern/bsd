@@ -17,31 +17,72 @@
 \DeclareMathOperator{\ord}{ord}
 \title[Integral homotopies, height walls, and Honda formal groups for BSD]{Integral annihilator homotopies, the binary height wall,\\ and height-$2$ Honda formal-group gains for elliptic curves}
 \author{TheCosmicPattern}
-\date{2026-12-14}
+\date{First release 2026-12-14. Revised 2026-12-30.}
 \begin{document}
 \begin{abstract}
-On \texttt{234446a1} we count four zeros with multiplicity within $10^{-51}$ of the center and exclude all others up to radius $10^{-2}$. A sign test on two axes locates any split pair. The exact coincidence question remains open. We isolate four verified structural pillars governing the Birch and Swinnerton-Dyer (BSD) conjecture at arbitrary rank. First, any bounded $\Q$-acyclic complex of finite free $\Z$-modules admits an integral scalar chain homotopy $dH+Hd=MI$, bounding cohomology support globally to primes dividing $M$ and Bezout-combining multiple certificates to their greatest common divisor; explicit diagonal twins $\operatorname{diag}(1,4)$ and $\operatorname{diag}(2,2)$ prove that determinants alone erase prime-power filtration. Second, we prove the binary height wall (every real bilinear pairing on an exponent-$2$ group vanishes identically, forbidding real N\'eron--Tate heights from factoring through $E[2]$) alongside the Kummer arbitrary-rank annihilator order formula. Third, we connect the height-$h$ Honda formal-group exponential valuation theorem directly to the ordinary ($h=1$) versus supersingular ($h=2$) dichotomy on elliptic curves over $\Q$, certifying linear $p$-adic carry gain $v_p(c_{1+m(p^2-1)})\ge mp$ at supersingular primes against zero gain at ordinary primes. Fourth, live PARI/GP $2$-descent and outward-rounded Arb Mellin enclosures verify full $2$-primary Tate--Shafarevich vanishing across Cremona benchmarks of ranks $0$ through $4$ (\texttt{11a1}--\texttt{234446a1}), separated explicitly from the $(\Z/2)^2$ quadratic-twist twin $y^2=x^3-17^2x$. Constructing the global all-place analytic-to-Selmer comparison and finite-support annihilator at rank $r\ge2$ remains open.
-A contour moment tests coincidence. We prove saturation of the four positive-rank point lists and enclose their normalized completed coefficients within $10^{-100}$ of one. At ranks three and four a change to an index-three list would divide the normalized value by nine.
+On the elliptic curve \texttt{234446a1} we count four zeros with
+multiplicity within $10^{-51}$ of the center and exclude all others
+out to $10^{-2}$. A contour moment tests coincidence. Two real signs
+locate any split pair. We prove saturation of four lists of rational
+points and enclose their normalized completed coefficients within
+$10^{-100}$ of one. Substituting the index-three lists at ranks three
+and four would divide these values by nine. The local bounds alone
+allow a preceding coefficient at rank four. We distinguish the
+consequence of an external rank equality from the further arithmetic
+identification needed for the leading coefficient.
 \end{abstract}
 \maketitle
 
 \section*{What this note proves, and what remains open}
-Modularity plus Gross--Zagier--Kolyvagin establishes rank equality and finiteness of the Tate--Shafarevich group $\mathrm{III}(E/\Q)$ whenever $\ord_{s=1}L(E,s)\le1$. At rank $r\ge2$, naive transport from finite carriers hits four proved walls: weight-$0$ vs.\ weight-$1$ Frobenius eigenvalues, quadratic-twist trace sign flips $a_p(E^d)=(d/p)a_p(E)$, reduced-determinant blindness to Smith normal form, and the binary height wall. This note establishes the exact integral-homotopy and height-wall theorems in pure-\texttt{Init} Lean~4, links the height-$2$ Honda valuation theorem \cite{RD} directly to supersingular elliptic formal groups, and certifies algebraic ranks $0$ through $4$ with PARI/GP and Arb. It does \emph{not} prove BSD for arbitrary curves of rank $r\ge2$ (Section~\ref{sec:open}).
+For a modular elliptic curve over $\Q$, analytic rank zero or one
+gives rank equality and finiteness of the Tate--Shafarevich group
+$\mathrm{III}(E/\Q)$ by Gross--Zagier and Kolyvagin.
+The benchmark argument below also forces rank equality at ranks two
+and three from descent, signs and certified derivative bounds.
+The missing comparison in Section~\ref{sec:open} has to retain more
+than ranks. A determinant can lose the exponent of a finite group,
+a real pairing kills torsion, and a weight-zero permutation cannot
+itself supply the weight-one Frobenius data.
+We start with the exact scope of an integral certificate.
 
 \section{Integral annihilator homotopies and the binary height wall}
 
 % \uses{}
 \begin{theorem}[Integral chain homotopy and Bezout support bound; Unconditional]\label{thm:bsd_homotopy}
-Let $(C^\bullet,d)$ be a bounded cochain complex of finitely generated free $\Z$-modules that is exact after tensoring with $\Q$. Then there exist an integer $M>0$ and integral maps $H^i:C^i\to C^{i-1}$ satisfying $dH+Hd=MI$. Consequently, every cohomology group $H^i(C^\bullet)$ is finite and supported strictly on primes dividing $M$; if $M_1,M_2$ admit such homotopies, so does $\gcd(M_1,M_2)$.
+Let $(C^\bullet,d)$ be a bounded cochain complex of finitely generated
+free $\Z$-modules that is exact after tensoring with $\Q$.
+For $M>0$, integral maps $H^i:C^i\to C^{i-1}$ with $dH+Hd=MI$
+exist exactly when $M$ annihilates every cohomology group.
+These groups are finite, so such $M$ exist. For any such scalar,
+only primes dividing it can occur in the support. Two certificates
+give one for the greatest common divisor of their scalars.
 \end{theorem}
 \begin{proof}
-Over $\Q$, choose splittings $C^i_\Q=\operatorname{im}d^{i-1}\oplus V_i$ so $d^i|_{V_i}:V_i\xrightarrow{\sim}\operatorname{im}d^i$. Defining $h^i$ as $(d^{i-1}|_{V_{i-1}})^{-1}$ on $\operatorname{im}d^{i-1}$ and $0$ on $V_i$ gives $dh+hd=I$ over $\Q$. Clearing all denominators simultaneously by $M>0$ yields integral $H=Mh$ with $dH+Hd=MI$. For any cocycle $z$, $Mz=d(Hz)$ is a coboundary, annihilating $H^i(C^\bullet)$. B\'ezout's identity $uM_1+vM_2=\gcd(M_1,M_2)$ combines any two homotopies via $uH_1+vH_2$.
+The cohomology groups are finitely generated and vanish rationally.
+For a cycle $z$ the identity gives $Mz=d(Hz)$. Conversely split
+$C^i$ into its cycles and a lift of the free boundary module in
+degree $i+1$. Inside the cycles in degree $i$ choose a Smith basis
+$z_j$ in which the boundaries have basis $d_j z_j$.
+There are no missing directions by rational exactness.
+On each resulting two-term block the differential is multiplication
+by $d_j$. The annihilation condition gives $d_j\mid M$, and the
+reverse map $M/d_j$ works at both ends. Finally, if
+$uM_1+vM_2=\gcd(M_1,M_2)$ then $uH_1+vH_2$ is a certificate.
 \end{proof}
+
+\begin{inwords}
+For the diagonal matrices $(2,2)$ and $(1,4)$ both cokernels have
+four elements. Doubling kills four in the first and two in the
+second. The least positive scalars are therefore two and four.
+\end{inwords}
 
 % \uses{thm:bsd_homotopy}
 \begin{theorem}[Binary height wall and arbitrary-rank Kummer formula; Unconditional]\label{thm:bsd_walls}\mbox{}
 \begin{enumerate}
-\item[(a)] Every bi-additive pairing $B:A\times A\to\R$ on an abelian group of exponent $2$ ($2A=0$) is identically zero. In particular, no nondegenerate real N\'eron--Tate height pairing can factor through $E[2]$ or an $\F_2$-vector-space carrier.
+\item[(a)] Every bi-additive pairing on an abelian group $A$ with
+$2A=0$ vanishes if its target has no nonzero element killed by two.
+Thus a nonzero real N\'eron--Tate pairing cannot factor additively
+through $E[2]$ or any $\F_2$-vector space.
 \item[(b)] For any elliptic curve $E/\Q$ of Mordell--Weil rank $r$, if an explicit positive integer $M$ annihilates the full Tate--Shafarevich group $\mathrm{III}(E/\Q)$, then
 \[
  |\mathrm{III}(E/\Q)|\;=\;\frac{|\Sel_M(E)|}{M^r\,|E(\Q)[M]|}.
@@ -49,14 +90,24 @@ Over $\Q$, choose splittings $C^i_\Q=\operatorname{im}d^{i-1}\oplus V_i$ so $d^i
 \end{enumerate}
 \end{theorem}
 \begin{proof}
-(a) For all $x,y\in A$, $2B(x,y)=B(2x,y)=B(0,y)=0$ in $\R$, forcing $B(x,y)=0$. (b) The Kummer exact sequence $0\to E(\Q)/ME(\Q)\to\Sel_M(E)\to\mathrm{III}(E)[M]\to0$ has finite middle term; by Mordell--Weil, $|E(\Q)/ME(\Q)|=M^r|E(\Q)[M]|$, and $M\cdot\mathrm{III}(E)=0$ forces $\mathrm{III}(E)[M]=\mathrm{III}(E)$.
+(a) We have $2B(x,y)=B(2x,y)=B(0,y)=0$. By the target hypothesis
+this implies $B(x,y)=0$. The product pairing on $\F_2$ shows why
+the hypothesis matters.
+(b) The Kummer exact sequence
+\[
+0\to E(\Q)/ME(\Q)\to\Sel_M(E)\to\mathrm{III}(E)[M]\to0
+\]
+has finite middle term. By Mordell--Weil,
+$|E(\Q)/ME(\Q)|=M^r |E(\Q)[M]|$.
+The annihilator hypothesis gives $\mathrm{III}(E)[M]=\mathrm{III}(E)$.
 \end{proof}
 
 \begin{inwords}
-A single integral homotopy kills every prime outside the divisors of $M$ at once---avoiding the trap of $\bigoplus_p\Z/p$, where every primary piece is finite yet the total group is infinite. Meanwhile, a real height pairing cannot live inside $2$-torsion because $2B=0$ kills real numbers outright.
+The common annihilator bounds prime support. Separate finiteness
+at every prime leaves open an infinite sum, as in $\bigoplus_p\Z/p\Z$.
 \end{inwords}
 
-\section{Ordinary ($h=1$) vs.\ supersingular ($h=2$) Honda formal-group carry gain}
+\section{Ordinary and supersingular heights in the Honda coordinate}
 
 % \uses{}
 \begin{theorem}[Honda height-$1$ stall vs.\ height-$2$ elliptic carry gain; Unconditional]\label{thm:bsd_honda}
@@ -67,18 +118,40 @@ Let $l_h(X)=\sum_{j\ge0}X^{p^{hj}}/p^j$ be the height-$h$ Honda logarithm over $
 \end{enumerate}
 \end{theorem}
 \begin{proof}
-Setting $h=1$ gives $(p^1-p)/(p-1)=0$; setting $h=2$ gives $(p^2-p)/(p-1)=p$, so $v_p(c_{1+m(p^2-1)})=mp$ and $v_p(u_b)\ge-(b-1)/(p^2-1)$, yielding the composition bound by Legendre's formula $v_p(a!)=(a-s_p(a))/(p-1)$ \cite{RD}.
+The factor $(p^h-p)/(p-1)$ is zero at height one and $p$
+at height two. The same coefficient identity and Legendre's
+formula give $v_p(u_b)\ge-(b-1)/(p^2-1)$ at height two.
+Thus a product of $k$ coefficients contributing at degree $a$
+has valuation at least $-(a-k)/(p^2-1)$.
+Adding $v_p(a!)=(a-s_p(a))/(p-1)$ gives the bound since the
+digit sum $s_p(a)$ grows at most logarithmically.
 \end{proof}
+
+Reduction height alone does not identify the coefficients of
+a curve in another coordinate. At $p=2$ the Honda valuations
+at $a=1+3m$, $m=1,\ldots,5$, are $2,4,6,8,10$.
+The inverse of the formal logarithm of \texttt{11a1}
+used in B4 gives $2,5,6,9,10$.
 
 \section{Multi-rank PARI/GP descent and certified Arb Mellin enclosures}
 
 % \uses{thm:bsd_walls,thm:bsd_honda}
-\begin{proposition}[Certified multi-rank benchmark suite and failing twins; Measured]\label{prop:bsd_suite}
-Across the five minimal rational elliptic curves of conductors $11,37,389,5077,234446$ (ranks $0,1,2,3,4$):
+\begin{proposition}[Multi-rank benchmark suite and controls; Measured]\label{prop:bsd_suite}
+Use the minimal models of conductors $11,37,389,5077,234446$
+in B2, of respective ranks $0,1,2,3,4$.
 \begin{enumerate}
-\item[(a)] exact PARI/GP $2$-descent certifies $r_{\min}=r_{\max}=r$ and $\mathrm{III}(E)[2^\infty]=0$ on all five curves, while the quadratic-twist twin $y^2=x^3-17^2x$ has $r=0$ and $\mathrm{III}[2^\infty]\cong(\Z/2)^2$;
-\item[(b)] on \texttt{11a1}, the quadratic twist by $d=-3$ flips $a_p(E^{-3})=(-3/p)a_p(E)$ across all $p\le47$ ($p\ne11$), and the actual elliptic formal-group exponential satisfies $v_7(a!u_a)=0$ at ordinary $p=7$ ($a_7=-2$) versus $v_2(a!u_a)=(2,5,6,9,10)\ge 2m$ at supersingular $p=2$ ($a_2=-2$);
-\item[(c)] outward-rounded Arb Mellin quadrature with explicit Fourier and time tail bounds certifies $\Lambda_E^{(r)}(1)>0$ for algebraic ranks $0,1,2,3,4$ (\texttt{11a1}--\texttt{234446a1}).
+\item[(a)] PARI/GP $2$-descent gives $r_{\min}=r_{\max}=r$
+and $\mathrm{III}(E)[2^\infty]=0$ on all five curves.
+The twist $y^2=x^3-17^2x$ has rank zero and
+$\mathrm{III}[2^\infty]\cong(\Z/2)^2$.
+\item[(b)] On \texttt{11a1}, $a_p(E^{-3})=(-3/p)a_p(E)$ for
+$p\le47$, $p\ne11$. In the curve's formal coordinate $v_7(a!u_a)=0$
+for $a=1+6m$, $1\le m\le3$. At $a=1+3m$, $1\le m\le5$,
+$v_2(a!u_a)$ takes the values $2,5,6,9,10$.
+Both traces equal $-2$, giving ordinary reduction at seven and
+supersingular reduction at two.
+\item[(c)] Arb Mellin enclosures including the Fourier and time tails
+certify $\Lambda_E^{(r)}(1)>0$ on the five models.
 \end{enumerate}
 \end{proposition}
 \begin{proof}[Computational certificate]
@@ -104,15 +177,36 @@ Varying both the twist discriminant $d$ and the prime $p$ simultaneously exposes
 \end{enumerate}
 \end{theorem}
 \begin{proof}
-(a) Direct algebraic evaluation on $c\in\{-1,0,+1\}$ verifies $e_i(c)\in\{0,1\}$, $\sum_i e_i(c)=1$, and $e_i(c)e_j(c)=0$ for $i\ne j$. (b) For $\gcd(d,N)=1$, standard local epsilon-factor transport yields $w(E^d)=\chi_d(-N)w(E)$, and $a_p(E^d)=\chi_d(p)a_p(E)$ vanishes identically whenever $a_p(E)=0$ (and flips sign whenever $\chi_d(p)=-1$ and $a_p(E)\ne0$). Live PARI/GP verification on \texttt{11a1} across $12$ fundamental discriminants ($d\in\{-23,\dots,21\}$) confirms $12/12$ root-number and analytic-rank parity matches, $12/12$ supersingular invariance at $p=19$, and all three ordinary states at $p=7$.
+(a) Evaluate the three polynomials at each allowed value and take
+products on the $k$ coordinates. (b) The twist formula for the
+epsilon factors gives $w(E^d)=\chi_d(-N)w(E)$ when $\gcd(d,N)=1$.
+At a prime of good reduction of $E$, the twisted local coefficient
+is $\chi_d(p)a_p(E)$, including the value zero at ramification.
+For a fixed good odd prime one can prescribe either nonzero character
+by choosing a prime discriminant in a suitable residue class modulo
+$4p$ by Dirichlet's theorem, avoiding the finitely many conductor
+primes. To force ramification use $p$ or $-p$, whichever is one
+modulo four. At two, when good, the three choices are obtained by
+discriminants congruent to $1,5,0$ modulo eight. For the last take $8$.
+In B6 the twelve root numbers on \texttt{11a1} agree with the
+predicted values and with the parity of the numerical ranks.
+All three states at seven occur.
 \end{proof}
 
 \begin{inwords}
-Reading one elliptic curve in isolation hides the exact mechanism linking local reduction to global rank parity. Varying the quadratic twist $d$ across the family shows supersingular height-$2$ primes staying fixed at zero while ordinary height-$1$ primes flip across split, inert, and ramified states, driving the sign of the functional equation directly.
+At 19 on \texttt{11a1}, the trace stays zero in all twelve twists of
+B6. For $d=-19$ the character itself vanishes. We must distinguish
+ramification from good supersingular reduction of the twist.
 \end{inwords}
 
-\section{N\'eron--Tate Schur regulator eversion, twist minimal packing, and rank $0$--$3$ closure}
-Instead of bounding individual rational points or single $L$-derivatives in isolation, we evert the Mordell--Weil height pairing through classical Schur elimination \cite{Schur,Neron} and extract minimal parity generators via Reiter hitting sets \cite{Reiter} across the live quadratic-twist family of \texttt{11a1}. Following typological studies of minimal-packing interrogative systems \cite{Haspelmath,Cysouw,Idiatov}---which show empirically that natural-language inquiry paradigms pack distinctions minimally through dualities and relational offsets rather than independent word lists---each of the ten role maps below is bound uniquely to its arithmetic datum (with distinct meanings even when the induced partitions coincide), and every mathematical conclusion follows strictly from the maps, character idempotents, and Schur pivots.
+\section{Which observations determine the root number?}
+The ten questions in B7 draw on \cite{Haspelmath,Cysouw,Idiatov}.
+Distinct questions can separate exactly the same rows.
+Following \cite{Reiter}, a selection determines the sign precisely
+when it meets the set of differences for every pair with opposite
+signs. A separate test asks whether the selected answers also identify
+the discriminant. For the height problem we use the actual lattice
+and Schur pivots \cite{Schur,Neron}.
 
 % \uses{thm:bsd_walls,thm:bsd_twist_idempotents}
 \begin{theorem}[N\'eron--Tate Schur regulator tower, Frobenius $3$-state switch, and twist minimal packing; Unconditional]\label{thm:bsd_ten_interrogative_eversion}
@@ -125,7 +219,18 @@ Instead of bounding individual rational points or single $L$-derivatives in isol
  \qquad S_{k+1}\;:=\;\langle P_{k+1},P_{k+1}\rangle_{\mathrm{NT}}-g_k^\top H_k^{-1}g_k,
 \]
 with $S_1=H_{11}$. At full rank this is the BSD regulator times the square of the index in the free Mordell--Weil group. The pivots test independence via $S_j>0$ and the determinant collapses to $\det H_{k+1}=0$ on any dependent point (e.g.\ $P_3=P_1+P_2$).
-\item[(c)] \emph{Faithful ten-role twist minimal packing:} Across the $12$-twist \texttt{11a1} scene read by ten distinct arithmetic role maps (discriminant $d$, ordinary $a_7(E^d)$, supersingular $a_{19}(E^d)$, conductor residue $d\bmod11$, $p=7$ reduction regime, $\chi_d(7)$, $\chi_d(19)$, Archimedean sign $\operatorname{sgn}(d)$, height-regime pair, and root number $w(E^d)$), Reiter minimal hitting sets isolate the size-$2$ target-without-source packing $(d\bmod11,\operatorname{sgn}(d))$ determining $w(E^d)=\chi_d(-11)$ completely while separating ordinary $p=7$ ($a_7\in\{-2,0,+2\}$) from supersingular $p=19$ ($a_{19}\equiv0$).
+\item[(c)] For $E=$ \texttt{11a1}, take the B7 list
+\[
+ d=-23,-19,-15,-8,-7,-4,-3,1,5,8,12,13 .
+\]
+Use $d$ as the source and $w(E^d)$ as the target. The available
+readings are $a_7(E^d)$, $a_{19}(E^d)$, $d\bmod 11$, the splitting
+type of $7$ in the twist character, $\chi_d(7)$, $\chi_d(19)$,
+$\operatorname{sgn}(d)$ and the two heights of the base curve at
+$7,19$ together. Exactly two minimal selections give the sign.
+Both use $d\bmod11$. Pair it with $\operatorname{sgn}(d)$ to leave
+some discriminants unresolved, or with $\chi_d(19)$ to identify
+every row.
 \end{enumerate}
 \end{theorem}
 \begin{proof}
@@ -135,8 +240,23 @@ with $S_1=H_{11}$. At full rank this is the BSD regulator times the square of th
 \]
 Thus $H_P=U^\top H_Q U$ and $\det H_P=9\det H_Q$. These triples span the same rational space. Theorem~\ref{thm:bsd_bases} proves saturation of $Q$ separately.
 
-(c) The three question labels for $a_7$, $\chi_d(7)$ and its split/inert/ramified name induce one partition because $a_7=-2\chi_d(7)$. The base height label and $a_{19}$ are constant. In particular a zero trace at $d=-19$ does not certify good supersingular reduction of that twist. B6 tests live twists and B7 uses a different list, replacing $17,21$ by $-8,-4$.
-By quadratic reciprocity for $N=11$, $\chi_d(-11)$ depends strictly on $d\bmod11$ and $\operatorname{sgn}(d)$, recovered cleanly as a size-$2$ minimal transversal by the finite solver.
+(c) The trace at $7$ is $-2\chi_d(7)$, so three readings give
+one partition. The base heights and the trace at $19$ are constant.
+The discriminants $-15,-8$ have opposite root numbers and agree
+on every available reading except residue modulo $11$.
+The pair $-3,8$ agrees at that residue and at $7$ but has opposite
+root numbers. Thus either the sign of $d$ or $\chi_d(19)$ is also
+needed. The first suffices since
+$w(E^d)=\chi_d(-11)=\operatorname{sgn}(d)(d/11)$.
+For example $1,12$ remain indistinguishable. The repeated residues
+in B7 come from the pairs
+$(-19,-8),(-15,-4),(-3,8),(1,12)$.
+The characters at $19$ separate each pair, proving the other claim.
+
+Replace $-8,-4$ by $17,21$ as in B6. Now $-23$ and $21$ both
+give residue $10$ and character $-1$ at $19$ but have opposite
+root numbers. The second selection fails even though the list has
+the same length. The first still works.
 \end{proof}
 
 % \uses{prop:bsd_suite,thm:bsd_ten_interrogative_eversion}
@@ -148,11 +268,19 @@ Let $E/\Q$ be a rational elliptic curve with exact algebraic rank $r_{\mathrm{al
 closing BSD rank equality on all four benchmark curves \texttt{11a1} ($r=0$), \texttt{37a1} ($r=1$), \texttt{389a1} ($r=2$), and \texttt{5077a1} ($r=3$). At $r_{\mathrm{alg}}=4$ (\texttt{234446a1}), the exact same hypotheses narrow $r_{\mathrm{an}}$ to $\{2,4\}$, isolating $L''(E,1)=0$ as the exact first analytic datum beyond Gross--Zagier--Kolyvagin.
 \end{theorem}
 \begin{proof}
-Because $w(E)=(-1)^{r_{\mathrm{alg}}}$ and $E/\Q$ is modular, $r_{\mathrm{an}}\equiv r_{\mathrm{alg}}\pmod 2$; combined with $r_{\mathrm{an}}\le r_{\mathrm{alg}}$, the surviving possibilities are $r_{\mathrm{an}}\in\{0\}$ ($r=0$), $\{1\}$ ($r=1$), $\{0,2\}$ ($r=2$), and $\{1,3\}$ ($r=3$). By Kolyvagin \cite{Kolyvagin}, $r_{\mathrm{an}}=0\implies r_{\mathrm{alg}}=0$, ruling out $r_{\mathrm{an}}=0$ at $r=2$; by Gross--Zagier \cite{GZ} and Kolyvagin \cite{Kolyvagin}, $r_{\mathrm{an}}=1\implies r_{\mathrm{alg}}=1$, ruling out $r_{\mathrm{an}}=1$ at $r=3$. Hence $r_{\mathrm{an}}=r_{\mathrm{alg}}$ for every $r\in\{0,1,2,3\}$. At $r_{\mathrm{alg}}=4$, $r_{\mathrm{an}}=2$ satisfies $r_{\mathrm{an}}\le4$, $r_{\mathrm{an}}\equiv4\pmod2$, and $r_{\mathrm{an}}\notin\{0,1\}$, so ruling out $r_{\mathrm{an}}=2$ requires proving $L''(E,1)=0$ directly.
+The functional equation forces $r_{\mathrm{an}}\equiv r_{\mathrm{alg}}\pmod2$.
+Together with the upper bound this leaves only the claimed order
+at ranks zero and one. At ranks two and three the sole lower
+possibilities are zero and one, respectively. Each would force its
+own algebraic rank by Gross--Zagier and Kolyvagin. At rank four
+these implications exclude zero and leave two and four.
+The second derivative vanishes exactly in the latter case.
 \end{proof}
 
 \begin{inwords}
-The BSD regulator is the product of the pivots on an integral basis modulo torsion: any dependent point zeroes the next Schur pivot immediately. Coupled with PARI $2$-descent, root-number parity, certified Arb Mellin positivity, and the Gross--Zagier--Kolyvagin contrapositive, this closes exact rank equality on ranks $0,1,2,3$ and pinpoints $L''(E,1)=0$ at rank~$4$ (\texttt{234446a1}) as the exact wall where Euler-system rank-$1$ machinery stops.
+A nonzero fourth derivative supplies an upper bound for the order.
+A nonzero second derivative would settle the question the other way.
+Which changes to the data could still fit both bounds?
 \end{inwords}
 
 \section{Counting the central zeros before deciding their coincidence}
@@ -247,11 +375,9 @@ negative product proves splitting. A uniform nonnegative product down
 to zero proves coincidence, as does nonnegativity along any sequence
 of positive radii tending to zero.
 
-The count is stable under perturbations that preserve the boundary
-inequality. The multiplicity is not. Both
-$689.23z^4\pm10^{-101}z^2$ pass the two coefficient bounds and have a
-split pair. A proof of coincidence must therefore use more information
-than these intervals and the symmetries.
+The polynomial controls below preserve the count while changing
+the multiplicity. The intervals and symmetries alone cannot settle
+coincidence.
 
 \section{Which determinant is the full regulator?}
 
@@ -259,17 +385,17 @@ Write $H(a/b)=\max(|a|,b)$ in lowest terms with $b>0$. Use the
 height $\widehat h(P)=\lim_{n\to\infty}4^{-n}\log H(x(2^nP))$
 and its polarization with the factor $1/2$, as in the
 \texttt{ellheightmatrix} convention of \cite{PARI}.
-In the following table the coordinates are those of the original
-Weierstrass equations. The last three columns give the height bound
-for the search, the number of affine pairs up to negation in that
-search, and the regulator rounded to six decimal places.
+The coordinates below use the original Weierstrass equations.
+The last columns give the search bound and number of affine pairs
+up to negation. Use the entire regulator enclosure in B8. Even the
+sign of a small difference can depend on digits lost in a display.
 \[
-\begin{array}{r|l|rrr}
- N & Q & H_{\max}&\#& R\\ \hline
- 37 &(0,0)&1&3&0.051111\\
- 389 &(-1,1),(0,0)&1&3&0.152460\\
- 5077 &(1,0),(2,0),(0,2)&1&3&0.417144\\
- 234446 &(4,3),(5,-2),(6,-1),(8,7)&26&21&1.504345
+\begin{array}{r|l|rr}
+ N & Q & H_{\max}&\#\\ \hline
+ 37 &(0,0)&1&3\\
+ 389 &(-1,1),(0,0)&1&3\\
+ 5077 &(1,0),(2,0),(0,2)&1&3\\
+ 234446 &(4,3),(5,-2),(6,-1),(8,7)&26&21
 \end{array}
 \]
 Let $\Omega$ integrate the absolute minimal differential over all
@@ -341,11 +467,19 @@ homogenized congruent to $4$ modulo $8$, and odd numerator gives
 odd output numerator. Thus cancellation costs at most four.
 
 Telescoping gives $-\log M\le3(\widehat h(P)-\log H(x))\le\log B$.
-For any point write its rational coordinates in the proposed basis.
-Round each independently to an adjacent integer, preserving its mean.
-The errors have mean zero and variance at most $1/4$. Averaging the
-height quadratic form cancels the mixed terms. Some representative
-$P$ of the coset therefore has $\widehat h(P)\le\sum_i\widehat h(Q_i)/4$.
+Write a point in the proposed rational basis and let $r_i$ be its
+fractional coordinates. Subtracting the integer parts leaves a point
+in the same coset. So does subtracting any further sum
+$\sum_i e_i Q_i$ with $e_i\in\{0,1\}$. Give the choices $0,1$ weights
+$1-r_i,r_i$ and use product weights on these corners. Then $r_i-e_i$
+has mean zero and mean square $r_i(1-r_i)$. The mixed terms in the
+height vanish on averaging, so some representative $P$ satisfies
+\[
+ \widehat h(P)\le\sum_i r_i(1-r_i)\widehat h(Q_i)
+ \le\tfrac14\sum_i\widehat h(Q_i).
+\]
+The last inequality is strict if any $r_i\ne1/2$. The argument
+requires no approximation to the coordinates.
 For a nonzero representative the preceding inequalities, also applied
 to $4Q_i$, yield
 \[
@@ -545,19 +679,39 @@ suffice: if the \emph{same} reduced denominator divides both $2^{400}$
 and $3^{300}$, it is one. Applying this reasoning to a normalized
 coefficient requires proof of the comparison for that coefficient.
 
-\section{Open higher-rank comparison frontier}\label{sec:open}
+\section{What follows if rank equality is supplied?}\label{sec:open}
+
+Take the statement of \cite{Rank} as an additional premise. On
+\texttt{234446a1} the algebraic rank gives order four.
+Thus $L''(E,1)=0$, $J=2\eta=0$, and $F(x)F(ix)>0$ throughout
+$0<x\le1/100$. Now $C_4$ is the leading normalized coefficient.
+Without this premise our local bounds alone admit the two split
+controls. Adding the finiteness statement of \cite{Finite} supplies
+a finite group. Neither statement gives the identification of its
+order with $C_4$. If that identification holds, the enclosure about
+one forces the order to be one. These implications use the statements
+of the cited preprints without verifying their proofs.
 
 % \uses{thm:bsd_homotopy,thm:bsd_walls,thm:bsd_honda,prop:bsd_suite,thm:bsd_twist_idempotents,thm:bsd_ten_interrogative_eversion,thm:bsd_rank_0123_closure,thm:bsd_cluster,thm:bsd_bases}
 \begin{remark}[Exact Open Frontier; Open]\label{open:bsd_endpoint}
 For every elliptic curve over the rationals of rank at least two, construct an all-place acyclic integral comparison with a single global integral annihilator of finite support.
 
-Require $j_E:C_{\mathrm{an}}(E)\to C_{\mathrm{sel}}(E)$ and $q_E$ to respect Poitou--Tate duality, real height pairings and bad and Archimedean localizations. The rank problem already includes deciding $L''(E,1)=0$ for 234446a1 at algebraic rank four.
+Require $j_E:C_{\mathrm{an}}(E)\to C_{\mathrm{sel}}(E)$ and $q_E$ to respect Poitou--Tate duality, real height pairings and bad and Archimedean localizations. At algebraic rank four on 234446a1, test which part of the comparison gives $L''(E,1)=0$ and which identifies the leading coefficient.
 
 The comparison must return equality of analytic and algebraic ranks, finiteness of the Tate--Shafarevich group and the refined leading Taylor coefficient.
 \end{remark}
 
 \section*{Verification}
-The pure-\texttt{Init} Lean~4 kernel (\path{lean/BSDKernel/HomotopyAndWalls.lean}, zero \texttt{sorry}, zero external dependencies) verifies scalar homotopy cocycle annihilation, B\'ezout combination, the binary height wall, the determinant-cone cascade, Smith-vs.-determinant separation, Honda $h=1$ vs.\ $h=2$ slopes, $L=2$ Frobenius cycle holonomy, the $3$-state ramified-OFF idempotents and Frobenius twist operator, supersingular twist invariance, the $2\times2$ Schur regulator factorization, the $3\times3$ dependent-sum determinant collapse, and the rank $0$--$3$ Gross--Zagier--Kolyvagin closure logic with sharp rank-$4$ wall. The companion verifiers (\path{explore/verification/verify_bsd_arithmetic_and_honda.py} and \path{explore/verification/verify_ten_interrogative_eversion.py}) execute live PARI/GP descent, faithful $10$-role $12$-twist parity-cocycle minimal packing, live N\'eron--Tate Schur regulator towers and root numbers across ranks $0$--$4$, formal-group, and Arb Mellin certifications (B1--B7). Lean also checks the rational gap after clearing denominators. B8 uses exact rational searches and ball enclosures for the regulators, real periods and normalized coefficients.
+The local Lean library checks algebraic steps, including the action
+of a homotopy on cycles, the B\'ezout combination, the binary height
+obstruction, the Honda slopes and the rank implications under their
+stated hypotheses. The accompanying programs in \path{arxiv_submission/anc/}
+use PARI/GP for descent, actual twists and point relations. B7 compares
+the pivots numerically. B8 encloses the full regulator by duplication
+and independently checks the difference from the numerical PARI
+determinant. B5 and B8 keep the interval radii through the final test.
+Run \path{verify_bsd_arithmetic_and_honda.py} with \texttt{--balls}
+for midpoint and radius, each an integer times a power of two.
 
 \begin{thebibliography}{12}
 \bibitem{PARI} The PARI Group, \emph{PARI/GP documentation},
@@ -574,5 +728,11 @@ The pure-\texttt{Init} Lean~4 kernel (\path{lean/BSDKernel/HomotopyAndWalls.lean
 \bibitem{Idiatov} D.~Idiatov, \emph{A Typology of Non-Selective Interrogative Pronominals}, Ph.D.\ thesis, Univ.\ of Antwerp, 2007.
 \bibitem{SU} C.~Skinner and E.~Urban, \emph{The Iwasawa main conjectures for $\mathrm{GL}_2$}, Invent.\ Math.\ \textbf{195} (2014), 1--277.
 \bibitem{RD} TheCosmicPattern, \emph{Relational Distinction}, repository v7.3.76, \url{https://github.com/TheCosmicPattern/relational-distinction}.
+\bibitem{Rank} OpenAI,
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026/README.md}{\emph{On the Birch and Swinnerton-Dyer conjecture for elliptic curves over $\Q$}},
+preprint, 19 December 2026.
+\bibitem{Finite} OpenAI,
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Finiteness-of-Tate-Shafarevich-groups-of-abelian-varieties-over-number-fields-December-19-2026/README.md}{\emph{Finiteness of Tate--Shafarevich groups of abelian varieties over number fields}},
+preprint, 19 December 2026, with correction of 25 December.
 \end{thebibliography}
 \end{document}

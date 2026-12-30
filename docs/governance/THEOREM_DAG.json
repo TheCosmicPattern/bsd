@@ -3,12 +3,12 @@
   "paper": "arxiv_submission/BSD_Residual.tex",
   "nodes": {
     "thm:bsd_homotopy": {
-      "name": "Integral chain homotopy and Bezout global support bound",
+      "name": "Which annihilators admit integral homotopies?",
       "standing": "unconditional",
       "deps": []
     },
     "thm:bsd_walls": {
-      "name": "Binary height wall (Theorem H2) and arbitrary-rank Kummer formula",
+      "name": "Real pairings on torsion and the Kummer order formula",
       "standing": "unconditional",
       "deps": [
         "thm:bsd_homotopy"
@@ -35,7 +35,7 @@
       ]
     },
     "thm:bsd_ten_interrogative_eversion": {
-      "name": "Neron-Tate Schur pivots with lattice index, 3-state Frobenius switch, and faithful twist minimal packing",
+      "name": "Lattice indices and two minimal ways to recover a root number",
       "standing": "unconditional",
       "deps": [
         "thm:bsd_walls",
@@ -84,7 +84,7 @@
         "thm:bsd_cluster",
         "thm:bsd_bases"
       ],
-      "target": "Require $j_E:C_{\\mathrm{an}}(E)\\to C_{\\mathrm{sel}}(E)$ and $q_E$ to respect Poitou--Tate duality, real height pairings and bad and Archimedean localizations. The rank problem already includes deciding $L''(E,1)=0$ for 234446a1 at algebraic rank four.",
+      "target": "Require $j_E:C_{\\mathrm{an}}(E)\\to C_{\\mathrm{sel}}(E)$ and $q_E$ to respect Poitou--Tate duality, real height pairings and bad and Archimedean localizations. At algebraic rank four on 234446a1, test which part of the comparison gives $L''(E,1)=0$ and which identifies the leading coefficient.",
       "consequence": "The comparison must return equality of analytic and algebraic ranks, finiteness of the Tate--Shafarevich group and the refined leading Taylor coefficient."
     }
   }

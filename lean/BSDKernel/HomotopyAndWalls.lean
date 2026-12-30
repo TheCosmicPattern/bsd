@@ -1,22 +1,11 @@
 /-!
 # BSDKernel.HomotopyAndWalls
 
-Pure-`Init` (zero external dependencies, zero `sorry`) formalization of the
-exact algebraic core of the BSD integral-homotopy & obstruction architecture:
-
-1. Exact integral chain homotopy annihilation: if `d (H z) + H (d z) = M * z`
-   and `z` is a cocycle (`d z = 0`), then `M * z = d (H z)` is a coboundary,
-   so `M` annihilates cohomology.
-2. Exact Bezout combination of two annihilators: if `M1` and `M2` both
-   annihilate a class `c`, then `u * M1 + v * M2` annihilates `c`.
-3. Exact Binary Height Wall (`Theorem H2`): any bi-additive `Int`-valued
-   (or `Q`/`R`-valued) pairing on an exponent-2 group (`x + x = 0`) is
-   identically zero — proving Néron--Tate heights cannot factor through `E[2]`.
-4. Exact determinant-cone cascade invariant (`A_n - S_n = D_n`) and Smith-vs.-
-   determinant separation (`diag(1,4)` vs `diag(2,2)` share `det = 4` yet have
-   distinct minimal annihilators `4 != 2`).
-5. Exact Honda height-1 vs. height-2 valuation slope separation:
-   at `h = 1`, `(p^1 - p) = 0`; at `h = 2`, `(p^2 - p) = p * (p - 1)`.
+The paper decomposes the free complex into Smith blocks and supplies the
+arithmetic hypotheses. Here one block admits a reverse map exactly when
+its differential divides the scalar. The height argument identifies the
+codomain condition on which vanishing depends. The rank lemmas take the
+upper bound, parity and low-rank implications as inputs.
 -/
 
 namespace BSDKernel
@@ -32,7 +21,17 @@ theorem homotopy_annihilates_cocycle
   rw [hCocycle, hH0] at hHom
   omega
 
-/-- Bezout combination of two integral annihilators `M1, M2`. -/
+/- A Smith block with differential d has a reverse map x ↦ h*x.
+Testing either composite at 1 recovers the divisibility obstruction. -/
+theorem smith_block_homotopy (d M : Int) :
+    (∃ h : Int, ∀ x : Int, d*(h*x) = M*x ∧ h*(d*x) = M*x) ↔ d ∣ M := by
+  constructor
+  · rintro ⟨h, both⟩
+    exact ⟨h, by simpa using (both 1).1.symm⟩
+  · rintro ⟨h, rfl⟩
+    exact ⟨h, fun _ => by constructor <;> grind⟩
+
+/-- Scalar form of the Bézout combination. -/
 theorem bezout_annihilator (M1 M2 u v c : Int)
     (h1 : M1 * c = 0) (h2 : M2 * c = 0) :
     (u * M1 + v * M2) * c = 0 := by
@@ -40,9 +39,20 @@ theorem bezout_annihilator (M1 M2 u v c : Int)
   rw [hexp, h1, h2]
   omega
 
-/-- Exact Binary Height Wall (`Theorem H2`): any additive-in-first-argument
-pairing `B : A -> A -> Int` on an exponent-2 group (`∀ x, add x x = zero`)
-must vanish identically (`B x y = 0`). -/
+/-- Only additivity in the first slot and the lack of two-torsion in
+the target are needed. An exponent-two target can retain nonzero values. -/
+theorem binary_pairing_vanishes {A C : Type}
+    (add : A → A → A) (zero : A) (plus : C → C → C) (origin : C)
+    (pairing : A → A → C)
+    (hZero : ∀ y, pairing zero y = origin)
+    (hAdd : ∀ x u y, pairing (add x u) y = plus (pairing x y) (pairing u y))
+    (hExp2 : ∀ x, add x x = zero)
+    (cancel : ∀ c, plus c c = origin → c = origin)
+    (x y : A) : pairing x y = origin := by
+  apply cancel
+  rw [← hAdd, hExp2, hZero]
+
+/-- The original integer-valued specialization. -/
 theorem binary_height_wall {A : Type} (add : A → A → A) (zero : A)
     (B : A → A → Int)
     (hZero : ∀ y, B zero y = 0)
@@ -50,9 +60,7 @@ theorem binary_height_wall {A : Type} (add : A → A → A) (zero : A)
     (hExp2 : ∀ x, add x x = zero)
     (x y : A) :
     B x y = 0 := by
-  have h1 : B (add x x) y = B x y + B x y := hAdd x x y
-  rw [hExp2 x, hZero y] at h1
-  omega
+  exact binary_pairing_vanishes add zero (· + ·) 0 B hZero hAdd hExp2 (by omega) x y
 
 /-- Determinant-cone Euler cascade invariant (`A_n - S_n = D_n`). -/
 def partialSum (f : Nat → Int) : Nat → Int
@@ -145,11 +153,8 @@ theorem neron_tate_dependent_sum_det_zero (a b c : Int) :
   dsimp only
   grind
 
-/-- Exact BSD rank-equality closure logic for ranks `r <= 3`:
-combining exact algebraic rank `r_alg <= 3` (Schur regulator lower bound + 2-descent upper bound),
-certified Arb analytic upper bound `r_an <= r_alg`, root-number parity `r_an % 2 = r_alg % 2`,
-and the Gross--Zagier--Kolyvagin contrapositives (`r_an = 0 -> r_alg = 0`, `r_an = 1 -> r_alg = 1`)
-forces exact rank equality `r_an = r_alg` unconditionally for every `r in {0, 1, 2, 3}`. -/
+/-- Rank equality follows from these inputs up to rank three.
+The arithmetic needed to supply the inputs is separate. -/
 theorem bsd_rank_0123_gzk_closure_logic (r_alg r_an : Nat)
     (hRange : r_alg ≤ 3)
     (hUpper : r_an ≤ r_alg)
