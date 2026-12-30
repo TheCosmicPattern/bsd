@@ -8,22 +8,26 @@ if not __debug__:
     raise SystemExit("Refuse optimized Python: all checks must remain active.")
 
 
-
 def main() -> None:
-    print("=== BSD: Integral Homotopy, Binary Height Wall & Honda Height-2 Tour ===")
-    print("1. Which multiplier first sends every class of the quotient to zero?")
-    for a, b, expected in [(1, 4, 4), (2, 2, 2)]:
-        classes = [(x, y) for x in range(a) for y in range(b)]
-        exponent = next(m for m in range(1, a*b + 1)
-                        if all((m*x) % a == 0 and (m*y) % b == 0 for x, y in classes))
-        assert len(classes) == 4 and exponent == expected
-        print(f"   diag({a},{b}): {len(classes)} classes, least multiplier {exponent}.")
-    print("2. Binary Height Wall (Theorem H2): on any 2-torsion group (2x=0),")
-    print("   every real bilinear pairing obeys 2*B(x,y) = B(2x,y) = 0 => B == 0.")
-    print("3. Reference values for 11a1 (y^2 + y = x^3 - x^2 - 10x - 20).")
-    print("   The B4 calculation in explore/verification/verify_bsd_arithmetic_and_honda.py uses PARI/GP.")
-    print("   ordinary p=7 (h=1): v_7(a! u_a) = [0, 0, 0] (zero carry gain);")
-    print("   supersingular p=2 (h=2, a_2=-2): v_2(a! u_a) = [2, 5, 6, 9, 10] (>= 2m linear gain).")
+    print("Which multiplier first sends every class to zero?")
+    from itertools import product
+    for row, expected in [((1, 4), (4, 2)), ((2, 2), (2, 4)),
+                          ((4, 4), (4, 4)), ((4, 2, 2), (4, 8))]:
+        classes = list(product(*(range(d) for d in row)))
+        def killed(m):
+            return sum(all((m*x) % d == 0 for x,d in zip(point, row)) for point in classes)
+        least = next(m for m in range(1, len(classes)+1) if killed(m) == len(classes))
+        assert (least, killed(2)) == expected
+        print(f"  Diagonal {row}: {len(classes)} classes, multiplier {least}, "
+              f"doubling kills {killed(2)}.")
+    print("A real pairing on an exponent-two group gives 2B(x,y) = B(2x,y) = 0.")
+    # Over the two-element field the last inference fails.
+    for x, y, z in product(range(2), repeat=3):
+        assert ((x+y)*z) % 2 == ((x*z) % 2 + (y*z) % 2) % 2
+    assert (1*1) % 2 != 0
+    print("Over the two-element field the product pairing can take the value one.")
+    print("B4 compares 11a1 with the Honda coordinate. Run the companion for the actual coefficients.")
+    print("Which axis distinguishes the controls in Theorem 8?")
     a4 = Fraction(68923, 100)
     for sign, expected in [(-1, "real"), (0, "coincident"), (1, "imaginary")]:
         a2 = Fraction(sign, 10**101)
@@ -32,17 +36,18 @@ def main() -> None:
         def polynomial(y):
             return y*(a4*y + a2)
 
-        for y in (Fraction(1, 10**106), abs(eta), Fraction(1, 10**102)):
-            product = polynomial(y)*polynomial(-y)
-            assert product == a4**2*y**2*(y**2-eta**2)
+        small, large = Fraction(1, 10**106), Fraction(1, 10**102)
+        for y in (small, abs(eta), large):
+            both = polynomial(y)*polynomial(-y)
+            assert both == a4**2*y**2*(y**2-eta**2)
             if y > 0:
-                assert (product < 0) == (y < abs(eta))
-                assert (product == 0) == (y == abs(eta))
-        small = Fraction(1, 10**106)
+                assert (both < 0) == (y < abs(eta))
+                assert (both == 0) == (y == abs(eta))
+        assert polynomial(large) > 0 and polynomial(-large) > 0
         axis = "real" if polynomial(small) < 0 else "imaginary" if polynomial(-small) < 0 else "coincident"
         assert axis == expected and polynomial(eta) == 0
-        print(f"4. Quadratic coefficient sign {sign:+d}: {axis}. "
-              f"Sum of squared roots is {-2*sign}/(68923 x 10^99).")
+        print(f"  Quadratic sign {sign:+d}: both positive at x²=10⁻¹⁰². "
+              f"At x²=10⁻¹⁰⁶: {axis}. 10^101 times the sum of squared roots is {2*eta*10**101}.")
 
     bound = 10**100
     radius = Fraction(1, bound)
@@ -52,7 +57,7 @@ def main() -> None:
             nearer = Fraction(center*(bound+1) + side, bound+1)
             assert abs(boundary-center) == radius and 0 < abs(nearer-center) < radius
     assert gcd(2**400, 3**300) == 1
-    print("5. Within strict radius 10^-100 of 0 or 1, the first other rationals have denominator 10^100+1.")
+    print("Within strict radius 10^-100 of 0 or 1, the first other rationals have denominator 10^100+1.")
     print("   If the same reduced denominator divides both 2^400 and 3^300, it must be 1.")
     print("WORKED RUN PASSED.")
 

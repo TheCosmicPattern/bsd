@@ -4,7 +4,9 @@ verify_bsd_arithmetic_and_honda.py -- Standalone exact + PARI/GP verifier for
 the BSD Integral Homotopy, Binary Height Wall, Honda Height-2 Carry Gain, and
 Multi-Rank Elliptic Curve Suite (ranks 0..4).
 
-Every positive assertion is paired with an explicit failing twin:
+B2 supplies the ranks and group data. B5 verifies the signs at those
+orders. B8 needs both the normalization and the basis at the same curve.
+Use --balls to print each stored midpoint and radius as exact dyadics.
   B1. Exact Smith-vs.-determinant separation: diag(1,4) vs diag(2,2) both have
       det = 4 yet distinct least integral annihilators 4 vs 2; infinite-support
       torsion failing twin (bigoplus Z/p has every primary part finite yet no M).
@@ -15,7 +17,7 @@ Every positive assertion is paired with an explicit failing twin:
       twisted by d = -3 (proving radix-cycle carriers blind to a_p sign fail!).
   B4. Live PARI/GP formal-group exponential valuation dichotomy on 11a1:
       ordinary p = 7 (a_7 = -2, h = 1): v_7(a! u_a) = 0 (stall);
-      supersingular p = 2 (a_2 = -2, h = 2): v_2(a! u_a) >= m*2 (exact linear gain!).
+      supersingular p = 2 (a_2 = -2, h = 2): compare the five measured valuations with 2m.
   B5. Outward Arb enclosures for completed derivatives through algebraic rank four.
       At 234446a1 the fourth derivative is positive and the second has modulus
       below 2e-100. Counting the four central zeros does not decide coincidence.
@@ -37,16 +39,42 @@ import subprocess
 import sys
 
 
+# Conductor, model, rank, torsion order, Tamagawa product, B5 coefficient count.
+# Keep the basis certificates below independent of the model coefficients.
+CURVES = [
+    [11, [0,-1,1,-10,-20], 0, 5, 5, 200],
+    [37, [0,0,1,-1,0], 1, 1, 1, 400],
+    [389, [0,1,1,-2,0], 2, 1, 1, 1400],
+    [5077, [0,0,1,-7,6], 3, 1, 1, 4500],
+    [234446, [1,-1,0,-79,289], 4, 1, 2, 22000],
+]
+
+
+def evidence(label, value):
+    # These are the two stored numbers, including a nonzero uncertainty
+    # even when the interval contains zero. Neither is a point estimate.
+    if "--balls" in sys.argv[1:]:
+        parts = []
+        for item in (value.mid(), value.rad()):
+            numerator, exponent = item.man_exp()
+            parts.append(f"{numerator}*2^{exponent}")
+        print(label, " +/- ".join(parts))
+
+
 def check_b1_smith_and_support():
-    """B1: Exact Smith-vs-determinant and infinite-support failing twin."""
-    det1, exp1 = 1 * 4, 4
-    det2, exp2 = 2 * 2, 2
-    assert det1 == det2 == 4 and exp1 != exp2
+    """B1: Size, exponent and the number killed by doubling."""
+    def profile(diagonal):
+        return math.prod(diagonal), math.lcm(*diagonal), math.prod(gcd(2,n) for n in diagonal)
+
+    assert profile((1,4)) == (4,4,2)
+    assert profile((2,2)) == (4,2,4)
+    assert profile((4,4)) == (16,4,4)
+    assert profile((4,2,2)) == (16,4,8)
     # Infinite-support failing twin: for any candidate M > 0, choose prime p > M;
     # Z/pZ is finite primary yet M does not annihilate Z/pZ!
     for M in (2, 12, 360, 10007):
         p = M + 1
-        while any(p % d == 0 for d in range(2, int(p**0.5) + 1)):
+        while any(p % d == 0 for d in range(2, isqrt(p) + 1)):
             p += 1
         assert M % p != 0
     return "B1 PASS: Smith-vs-det (det=4, exponents 4 vs 2) & infinite-support primary failing twin verified"
@@ -56,19 +84,13 @@ def check_b2_b3_b4_pari_live():
     """B2, B3, B4: Live PARI/GP 2-descent, quadratic twist, and Honda h=1 vs h=2 formal group."""
     gp = shutil.which("gp")
     assert gp is not None, "PARI/GP (gp) required for B2-B4"
-    script = r"""
+    script = f"curves={CURVES};" + r"""
 {
-curves = [
-  [11,     [0,-1,1,-10,-20], 0, 5, 5],
-  [37,     [0,0,1,-1,0],     1, 1, 1],
-  [389,    [0,1,1,-2,0],     2, 1, 1],
-  [5077,   [0,0,1,-7,6],     3, 1, 1],
-  [234446, [1,-1,0,-79,289], 4, 1, 2]
-];
 for(i=1, #curves,
   N = curves[i][1]; coeff = curves[i][2]; r_exp = curves[i][3];
   t_exp = curves[i][4]; tam_exp = curves[i][5];
   E = ellinit(coeff);
+  if(ellglobalred(E)[1]!=N, error("B2 conductor mismatch"));
   rk = ellrank(E);
   if(rk[1] != r_exp || rk[2] != r_exp || rk[3] != 0, error("B2 rank/sha mismatch at N=", N));
   t = elltors(E)[1];
@@ -82,20 +104,21 @@ if(rk_twin[1] != 0 || rk_twin[2] != 0 || rk_twin[3] != 2, error("B2 Sha=(Z/2)^2 
 print("B2 PASS: PARI 2-descent Sha[2^inf]=0 on ranks 0..4 (11a1..234446a1); 17-twist twin Sha[2^inf]=(Z/2)^2");
 
 \\ B3: Quadratic twist trace flip a_p(E^d) = (d/p) * a_p(E) on 11a1 twisted by d = -3:
-E11 = ellinit([0,-1,1,-10,-20]);
+E11 = ellinit(curves[1][2]);
 E11t = ellinit(elltwist(E11, -3));
-flips = 0;
+flips = []; tested = [];
 forprime(p=2, 47,
   if(p != 11,
     ap = ellap(E11, p);
     apt = ellap(E11t, p);
     leg = kronecker(-3, p);
     if(apt != leg * ap, error("B3 twist flip failed at p=", p));
-    if(leg == -1 && ap != 0, flips++);
+    tested = concat(tested,p);
+    if(leg == -1 && ap != 0, flips=concat(flips,p));
   );
 );
-if(flips < 3, error("B3 insufficient sign flips"));
-print("B3 PASS: PARI quadratic twist a_p(E^{-3})=(−3/p)a_p(E) verified across p<=47 (", flips, " strict sign flips)");
+if(tested!=select(p->p!=11,primes([2,47])) || !#flips,error("B3 incomplete comparison"));
+print("B3 PASS: twist at all good primes through 47, strict sign flips at ", flips);
 
 \\ B4: Honda height h=1 (ordinary p=7) vs height h=2 (supersingular p=2) formal-group exponential on 11a1:
 if(ellap(E11,2)!=-2 || ellap(E11,7)!=-2, error("B4 trace mismatch"));
@@ -198,7 +221,9 @@ def check_cluster(an, N, coarse):
                 product = (a4*y*y+a2*y)*(a4*y*y-a2*y)
                 assert (product < 0) == (0 < y < abs(y0))
                 assert (product == 0) == (y == 0 or y == abs(y0))
-        print(f"B5 cluster: second {moments[2]}, fourth {moments[4].str(15)}")
+        for r, value in moments.items():
+            evidence(f"B5 N={N} derivative {r}", value)
+        print("B5 cluster: |second| < 2/10^100, 16541 < fourth < 16542. Coincidence undecided.")
         return moments[4]
     finally:
         ctx.prec = old
@@ -213,10 +238,9 @@ BASES = [
 ]
 
 
-def basis_test(N, invariants, points, M, derivative):
+def basis_test(N, invariants, points, M, derivative, model, tam):
     b2,b4,b6,b8 = invariants
-    a1,a2,a3,a4,a6 = {37:(0,0,1,-1,0), 389:(0,1,1,-2,0),
-                     5077:(0,0,1,-7,6), 234446:(1,-1,0,-79,289)}[N]
+    a1,a2,a3,a4,a6 = model
     assert (b2,b4,b6) == (a1*a1+4*a2,2*a4+a1*a3,a3*a3+4*a6)
     assert b2*b6-b4*b4 == 4*b8
     disc = -b2*b2*b8-8*b4**3-27*b6**2+9*b2*b4*b6
@@ -279,7 +303,7 @@ def basis_test(N, invariants, points, M, derivative):
             continue
         x,_ = combine(bits)
         a,b = x.numerator,x.denominator
-        for p in range(3,200,2):
+        for p in range(3,18,2):
             if all(p%i for i in range(2,isqrt(p)+1)) and b%p and all(
                     (b*X(i)-a*g(i))%p for i in range(p)):
                 obstructions.append(p)
@@ -469,17 +493,23 @@ def basis_test(N, invariants, points, M, derivative):
         term *= m*(2*j+1)**2/(2*j+2)**2
     series += arb(0).union(m**6000/(1-m))
     period = 2*arb.pi()*series/(e1-e3).sqrt()
-    tam = 2 if N==234446 else 1
     ratio = 2*arb.pi()*derivative/(arb(N).sqrt()*math.factorial(r)*period*tam*regulator)
-    print(f"B8 N={N} box={limit}, pairs={len(small)}, R={regulator.str(18)}, Omega={period.str(18)}, quotient-1={ratio-1}")
-    assert abs(ratio-1)<arb(1)/10**100
-    rounded = [51111,152460,417144,1504345][r-1]
-    assert abs(regulator*10**6-rounded)<arb(1)/2
+    # Compare with the height matrix calculated by PARI from the original
+    # basis, without using that calculation to construct the enclosure.
+    command = f"print(matdet(ellheightmatrix(ellinit({model}),{[list(p) for p in points]})))"
+    result = subprocess.run(["gp", "-q"], input="default(realprecision, 50);\n"+command+"\n",
+                            capture_output=True, text=True, check=True)
+    assert not result.stderr.strip()
+    reference = F(result.stdout.strip().replace(" ", ""))
+    discrepancy = regulator - arb(reference.numerator)/reference.denominator
+    assert regulator > 0
+    for name, value in (("R",regulator), ("R-PARI",discrepancy), ("period",period), ("C_r-1",ratio-1)):
+        evidence(f"B8 N={N} {name}", value)
     if N==234446:
         assert 2*arb.pi()/(arb(N).sqrt()*period*tam*regulator)<1
     if N in (5077,234446):
         assert ratio/9 < arb(1)/8
-    return hits
+    return N, limit, len(hits), discrepancy, ratio - 1
 
 
 def check_b5_mellin_arb():
@@ -489,12 +519,10 @@ def check_b5_mellin_arb():
     ctx.dps = 30
     gp = shutil.which("gp")
     assert gp is not None
-    # Fetch exact Fourier coefficients a_1..a_M and exact root numbers from PARI/GP for 11a1, 37a1, 389a1, 5077a1:
-    gp_cmd = r"""
+    gp_cmd = f"curves={CURVES};" + r"""
 {
-curves = [[11,[0,-1,1,-10,-20],0,200],[37,[0,0,1,-1,0],1,400],[389,[0,1,1,-2,0],2,1400],[5077,[0,0,1,-7,6],3,4500],[234446,[1,-1,0,-79,289],4,22000]];
 for(i=1,#curves,
-  N=curves[i][1]; c=curves[i][2]; r=curves[i][3]; M=curves[i][4];
+  N=curves[i][1]; c=curves[i][2]; r=curves[i][3]; M=curves[i][6];
   E=ellinit(c); if(ellglobalred(E)[1]!=N,error("conductor")); w=ellrootno(E); an=ellan(E,M);
   print(N,"|",r,"|",w,"|",concat(Vec(Str(an))));
 );
@@ -504,7 +532,7 @@ quit;
     res = subprocess.run([gp, "-q"], input=gp_cmd, capture_output=True, text=True, check=True)
     assert "***" not in res.stderr and "***" not in res.stdout
     seen = []
-    enclosures = []
+    enclosures, certificates = [], {}
     for line in res.stdout.splitlines():
         if "|" not in line:
             continue
@@ -516,17 +544,14 @@ quit;
         seen.append((N, r, M))
         b = arb(2) * arb.pi() / arb(N).sqrt()
         u = b / arb(2)
-        u_f = float(u.mid())
-        # Choose adaptive time horizon T so tail error is negligible, and integrate over dyadic shells [2^j, 2^{j+1}]!
-        T_target = max(16.0, 28.0 / u_f)
-        n_shells = 1
-        while (1 << n_shells) < T_target:
-            n_shells += 1
-        T = float(1 << n_shells)
+        # At T the first mode decays at least as much as mode M at 1.
+        # The time and frequency tails still enter the error separately.
+        n_shells = (M-1).bit_length()
+        T = 1 << n_shells
         total = arb(0)
         for sh in range(n_shells):
-            a_sh = float(1 << sh)
-            b_sh = float(1 << (sh + 1))
+            a_sh = 1 << sh
+            b_sh = 2*a_sh
             sub = 64
             dt = arb(b_sh - a_sh) / arb(sub)
             for k in range(sub):
@@ -540,7 +565,7 @@ quit;
                     if coeff == 0:
                         continue
                     s += arb(coeff) * (-b * arb(n_idx) * tbox).exp()
-                    if float(b.mid()) * n_idx * a_sh > 40.0 and n_idx > 20:
+                    if n_idx * a_sh >= M:
                         # Remaining tail at this tbox is bounded by sum_{m>n_idx} 2m exp(-b m a_sh)
                         m_rem = n_idx + 1
                         em = (-b * arb(m_rem) * arb(a_sh)).exp()
@@ -565,12 +590,26 @@ quit;
                               mellin_moments(an,N,(r,),400,16)[r])
                 assert derivative.overlaps(val_cert)
                 assert BASES[r-1][0]==N and len(BASES[r-1][2])==r
-                basis_test(*BASES[r-1], derivative)
+                model, tam = CURVES[r][1], CURVES[r][4]
+                assert CURVES[r][0] == N
+                certificates[N] = basis_test(*BASES[r-1], derivative, model, tam)
             finally:
                 ctx.prec = saved
-        enclosures.append(f"N={N}(r={r}): {val_cert.str(6)}>0")
-    assert seen == [(11,0,200), (37,1,400), (389,2,1400), (5077,3,4500), (234446,4,22000)]
-    return "B5 PASS: Arb certified Lambda^(r)(1) > 0: " + ", ".join(enclosures)
+        evidence(f"B5 N={N} coarse derivative {r}", val_cert)
+        enclosures.append(f"{N} (order {r})")
+    assert seen == [(N, r, M) for N, _, r, _, _, M in CURVES]
+    # The paper names one example at each rank through four. Require
+    # evidence from the basis calculation itself before reporting B8.
+    assert [r for _, r, _ in seen] == list(range(5))
+    assert set(certificates) == {n for n, _, _, _ in BASES}
+    for n, result in certificates.items():
+        assert result, f"missing B8 return at {n}"
+        source, limit, count, discrepancy, loss = result
+        assert source == n and limit and count, f"misplaced or empty B8 certificate at {n}"
+        assert abs(discrepancy)<arb(1)/10**35 and abs(loss)<arb(1)/10**100
+        print(f"B8 N={n}: box={limit}, pairs={count}, |R-PARI| < 10^-35, |C_r-1| < 10^-100.")
+    print(f"B8 PASS: {len(certificates)} basis and normalization comparisons executed.")
+    return "B5 PASS: Arb certified positive derivatives at " + ", ".join(enclosures)
 
 
 def check_b6_twist_scene_and_ramified_idempotents():
@@ -591,11 +630,12 @@ def check_b6_twist_scene_and_ramified_idempotents():
 
     gp = shutil.which("gp")
     assert gp is not None
-    gp_script = r"""{
-E0 = ellinit([0,-1,1,-10,-20]);
+    gp_script = f"E0=ellinit({CURVES[0][1]});" + r"""
+{
 w0 = ellrootno(E0);
 ds = [-23, -19, -15, -7, -3, 1, 5, 8, 12, 13, 17, 21];
 even_cnt = 0; odd_cnt = 0; split7 = 0; inert7 = 0; ram7 = 0;
+same_key = [];
 for(i=1, #ds,
   d = ds[i];
   Ed = ellminimalmodel(elltwist(E0, d));
@@ -607,10 +647,12 @@ for(i=1, #ds,
   if(rk % 2 == 0, even_cnt++, odd_cnt++);
   if(ellap(Ed, 19) != 0, error("B6 supersingular p=19 not invariant"));
   a7 = ellap(Ed, 7);
+  if(d%11==10 && kronecker(d,19)==-1, same_key=concat(same_key,[[d,wd]]));
   if(a7 == -2, split7++);
   if(a7 ==  2, inert7++);
   if(a7 ==  0, ram7++);
 );
+if(Set(same_key)!=Set([[-23,1],[21,-1]]),error("B6 lost the equal-key pair with opposite root numbers"));
 if(even_cnt < 5 || odd_cnt < 5 || split7 < 3 || inert7 < 5 || ram7 < 2, error("B6 insufficient twist spread"));
 print("B6 PASS: 3^2 ramified-OFF idempotents (linear twin leaks 1/4) + 12-twist 11a1 PARI scene (even=", even_cnt, ", odd=", odd_cnt, ", p=19 ss invariant 12/12, p=7 split/inert/ram=", split7, "/", inert7, "/", ram7, ")");
 }

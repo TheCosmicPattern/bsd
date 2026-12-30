@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -32,7 +33,7 @@ def unique_keys(pairs):
 
 
 def tex_body(meta):
-    target = re.sub(r"\$\$(.*?)\$\$", lambda m: r"\[" + m[1] + r"\]", meta["target"])
+    target = re.sub(r"\$\$(.*?)\$\$", lambda m: r"\[" + m[1] + r"\]", meta["target"], flags=re.S)
     return "\n\n".join((meta["statement"], target, meta["consequence"]))
 
 
@@ -46,6 +47,20 @@ def validate(dag, text, md):
     # A full-line \uses declaration is dependency metadata. Ordinary comments
     # may quote the paper's labels or theorem environments as examples.
     text = re.sub(r"(^% \\uses\{[^{}\n]*\}$|\\[^\n])|%[^\n]*", r"\1", text, flags=re.M)
+    # The theorem label and item count survive replacing part (a) by
+    # another (b). The same letter in the next list has its own meaning.
+    lists = []
+    for token in re.finditer(r"\\(begin|end)\{(enumerate|itemize|description)\}|\\item\s*\[\(([^)]+)\)\]", text):
+        action, kind, part = token.groups()
+        if action == "begin":
+            lists.append((kind, set()))
+        elif action == "end":
+            require(lists and lists.pop()[0] == kind, f"unmatched {kind}")
+        elif lists and lists[-1][0] == "enumerate":
+            labels = lists[-1][1]
+            require(part not in labels, f"repeated part ({part}) in one enumeration")
+            labels.add(part)
+    require(not lists, "unterminated list")
     nodes, frontier = dag["nodes"], dag["open"]
     require(nodes and len(frontier) == 1 and not nodes.keys() & frontier.keys(), "invalid partitions")
     graph = {**nodes, **frontier}
@@ -88,7 +103,7 @@ def validate(dag, text, md):
             require(title == "Exact Open Frontier", "unknown endpoint heading")
             require(text[h.end():].startswith("\n" + tex_body(meta) + "\n" + r"\end{remark}"),
                     "endpoint domain, target or consequence changed in paper")
-            require(md == markdown(key, meta), "endpoint differs in OPEN_STATEMENTS.md")
+            require(md == markdown(key, meta), "OPEN_STATEMENTS.md differs from the paper's open question")
 
 
 def mutations(dag, text, md):
@@ -107,13 +122,43 @@ def mutations(dag, text, md):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--latex", action="store_true")
+    parser.add_argument("--sync-open", action="store_true",
+                        help="rebuild OPEN_STATEMENTS.md after checking the paper and claim map")
     args = parser.parse_args()
     dag = json.loads(DAG_PATH.read_text(), object_pairs_hook=unique_keys)
     paper = ROOT / dag["paper"]
-    text = paper.read_text()
-    md = (ROOT / "OPEN_STATEMENTS.md").read_text()
+    text = paper.read_text(encoding="utf-8")
+    destination = ROOT / "OPEN_STATEMENTS.md"
+    if args.sync_open:
+        key, = dag["open"]
+        md = markdown(key, dag["open"][key])
+        validate(dag, text, md)
+        if destination.is_symlink():
+            raise ValueError("redirected open statement")
+        destination.write_text(md, encoding="utf-8")
+    md = destination.read_text(encoding="utf-8")
     validate(dag, text, md)
+    # Reuse across independent lists is valid. Keep the count, move
+    # the same label inside one list, and require that precise failure.
+    trial = r"\begin{enumerate}\item[(a)] A\item[(b)] B\end{enumerate}"
+    validate(dag, trial + trial + text, md)
+    try:
+        validate(dag, trial.replace("[(a)]", "[(b)]") + trial + text, md)
+    except ValueError as error:
+        require("repeated part (b)" in str(error), str(error))
+    else:
+        raise ValueError("accepted the same part twice")
     for header in HEADER.finditer(text):
+        # "Conditional" also occurs inside "Unconditional". Check the
+        # declaration itself and require a failure on this very claim.
+        if header[4] == "Unconditional":
+            wrong = text[:header.start(4)] + "Conditional" + text[header.end(4):]
+            try:
+                validate(dag, wrong, md)
+            except ValueError as error:
+                require(str(error) == f"wrong standing for {header[5]}", str(error))
+            else:
+                raise ValueError(f"accepted a change of standing for {header[5]}")
         labels = header[1].split(",")
         if len(labels) < 2:
             continue
@@ -138,7 +183,8 @@ def main():
         tectonic = shutil.which("tectonic")
         require(tectonic, "LTX-4 requires tectonic")
         with tempfile.TemporaryDirectory() as td:
-            res = subprocess.run([tectonic, "--keep-logs", "--keep-intermediates", "--outdir", td, str(paper)],
+            res = subprocess.run([tectonic, "--untrusted", "--keep-logs", "--keep-intermediates",
+                                  "--outdir", td, str(paper)], env=dict(os.environ, SOURCE_DATE_EPOCH="0"),
                                  capture_output=True, text=True)
             log = Path(td) / (paper.stem + ".log")
             output = res.stderr + res.stdout
@@ -149,7 +195,10 @@ def main():
                              r"overfull \\[hv]box).*", combined)
             require(not bad, "\n".join(bad))
             pdf = Path(td) / (paper.stem + ".pdf")
-            require(pdf.stat().st_size > 10000 and pdf.read_bytes().startswith(b"%PDF-"), "bad PDF")
+            # A large PDF can be missing exactly the pages named by the
+            # guide. Inspect the emitted labels here and the destinations on site.
+            raw = pdf.read_bytes()
+            require(raw.startswith(b"%PDF-") and raw.rstrip().endswith(b"%%EOF"), "bad PDF")
             aux = (Path(td) / (paper.stem + ".aux")).read_text()
             emitted = set(re.findall(r"(?m)^\\newlabel\{([^{}]+)\}", aux))
             missing = (dag["nodes"].keys() | dag["open"].keys()) - emitted
